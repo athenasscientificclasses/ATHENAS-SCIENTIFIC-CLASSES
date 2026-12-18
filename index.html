@@ -105,4 +105,955 @@
         <div class="flex items-center gap-2.5">
           <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-rose-600 text-white shrink-0 animate-pulse">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M14.
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+            </svg>
+          </span>
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-rose-900 leading-tight">
+              <span id="reminderCount">0</span> Fee Follow-up Reminder(s) Due!
+            </h2>
+            <p class="text-xs text-rose-700 font-medium">
+              Jab tak status / next date update nahi karoge, yeh reminder nahi hatega.
+            </p>
+          </div>
+        </div>
+        <button id="btnFilterDueReminders" type="button" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-rose-600 hover:bg-rose-700 text-white transition active:scale-95">
+          Show All Due
+        </button>
+      </div>
+      <div id="reminderList" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+    </section>
+
+    <!-- 1. Dashboard Summary Cards -->
+    <section class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-medium text-slate-500 uppercase tracking-wide">Total Students</span>
+          <span class="p-1.5 rounded-lg bg-indigo-50 text-indigo-600">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>
+          </span>
+        </div>
+        <p id="statTotalStudents" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</p>
+        <p id="statPaidCount" class="text-xs text-slate-500 mt-1">0 Fully Paid</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-rose-200 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-medium text-rose-700 uppercase tracking-wide">Pending</span>
+          <span class="p-1.5 rounded-lg bg-rose-50 text-rose-600">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
+          </span>
+        </div>
+        <p id="statTotalPending" class="text-xl sm:text-3xl font-extrabold text-rose-600">₹0</p>
+        <p id="statPendingCount" class="text-xs text-rose-500 mt-1">0 Students Pending</p>
+      </div>
+
+      <button type="button" data-toggle-lock
+        class="col-span-2 lg:col-span-1 text-left bg-slate-900 hover:bg-slate-800 text-white rounded-2xl p-4 border border-slate-700 shadow-sm transition active:scale-[0.99] flex flex-col justify-between">
+        <div class="flex items-center justify-between w-full mb-2">
+          <span class="text-xs font-bold text-indigo-300 uppercase tracking-wide">Account Dep</span>
+          <span class="p-1.5 rounded-lg bg-slate-800 text-indigo-300">
+            <svg class="w-4 h-4 lock-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
+          </span>
+        </div>
+        <div>
+          <p class="text-base sm:text-lg font-extrabold leading-tight">Total Fees &amp; Collected</p>
+          <p class="text-xs text-slate-300 mt-1 lock-hint">Tap to open Account Dep Desk</p>
+        </div>
+      </button>
+    </section>
+
+    <!-- 2. Search, Filters & Selection Controls -->
+    <section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+        <div class="md:col-span-5 relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
+          </svg>
+          <input id="searchInput" type="text" placeholder="Search Name, GR No, Mobile..."
+            class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition" />
+        </div>
+
+        <div class="md:col-span-3">
+          <select id="filterStd" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none">
+            <option value="ALL">All Standards (Std)</option>
+          </select>
+        </div>
+
+        <div class="md:col-span-2">
+          <select id="filterStatus" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none">
+            <option value="ALL">All Status</option>
+            <option value="DUE_REMINDER">Due Reminders</option>
+            <option value="PENDING">Pending</option>
+            <option value="PARTIAL">Partial</option>
+            <option value="PAID">Paid</option>
+            <option value="RESPONSE">Response</option>
+            <option value="NOT_RESPOND">Not Respond</option>
+            <option value="LEFT">Left Students</option>
+          </select>
+        </div>
+
+        <div class="md:col-span-2 flex">
+          <button id="btnSelectAllPending" class="w-full px-3 py-2.5 text-xs sm:text-sm font-semibold rounded-xl bg-green-50 hover:bg-green-100 text-green-700 border border-green-200 transition active:scale-95">
+            Select Pending
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pt-1">
+        <div class="flex items-center gap-3">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+            <input id="chkSelectAllVisible" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+            <span>Select visible (<span id="visibleCount">0</span>)</span>
+          </label>
+          <button id="btnClearSelection" class="hidden text-indigo-600 hover:underline font-medium">Clear selection</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Student List -->
+    <section id="studentListContainer" class="space-y-3">
+      <div class="bg-white rounded-2xl p-10 text-center border border-slate-200">
+        <div class="inline-block w-8 h-8 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mb-3"></div>
+        <p class="text-sm text-slate-500 font-medium">Loading student fee records...</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Sticky Bottom Action Bar for Multi-Select WhatsApp -->
+  <div id="selectionBar" class="hidden fixed bottom-0 inset-x-0 z-40 bg-slate-900 text-white shadow-2xl border-t border-slate-700 px-4 py-3">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-green-500 text-white font-bold text-sm" id="selectedCountBadge">0</span>
+        <div>
+          <p class="text-sm font-semibold leading-tight"><span id="selectedCountText">0</span> Students Selected</p>
+          <p class="text-xs text-slate-300">Total Pending: <strong id="selectedPendingSum">₹0</strong></p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btnBarClear" class="px-3 py-2 text-xs font-semibold rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition">Clear</button>
+        <button id="btnOpenWhatsAppQueue" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-bold rounded-xl bg-green-500 hover:bg-green-600 text-white shadow-lg shadow-green-900/30 transition active:scale-95">
+          <span>Send WhatsApp</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 1: Student Detail -->
+  <div id="studentModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+    <div class="animate-modal bg-white w-full max-w-xl rounded-3xl shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-start justify-between gap-3 shrink-0">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 id="mStudentName" class="text-lg font-bold truncate">Student Name</h2>
+            <span id="mStudentGR" class="px-2 py-0.5 text-xs font-bold rounded-lg bg-indigo-500 text-white">GR: -</span>
+          </div>
+          <p id="mStudentMeta" class="text-xs text-slate-300 mt-1">Std: - • Mobile: -</p>
+        </div>
+        <button id="btnCloseStudentModal" type="button" class="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-5 overflow-y-auto flex-1">
+        <div class="grid grid-cols-3 gap-2.5 text-center">
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase">Total Fee</p>
+            <p id="mTotalFee" class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">₹0</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
+            <p class="text-[11px] font-semibold text-emerald-700 uppercase">Paid</p>
+            <p id="mPaidFee" class="text-base sm:text-lg font-extrabold text-emerald-700 mt-0.5">₹0</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200">
+            <p class="text-[11px] font-semibold text-rose-700 uppercase">Pending</p>
+            <p id="mPendingFee" class="text-base sm:text-lg font-extrabold text-rose-600 mt-0.5">₹0</p>
+          </div>
+        </div>
+        <div class="space-y-2.5">
+          <h3 class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">Installments (1st – 4th)</h3>
+          <div id="mInstallmentsList" class="space-y-2"></div>
+        </div>
+        <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-3">
+          <h3 class="text-xs font-extrabold text-indigo-900 uppercase tracking-wider">Follow-up / Kab Pay Karega?</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Response Status</label>
+              <select id="mResponseStatus" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white outline-none">
+                <option value="">No Follow-up yet</option>
+                <option value="RESPONSE">Response</option>
+                <option value="NOT_RESPOND">Not Respond</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Expected Payment Date</label>
+              <input id="mExpectedDate" type="date" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white outline-none" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Remark / Note</label>
+            <input id="mRemark" type="text" placeholder="e.g. Papa Friday ko denge" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white outline-none" />
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button id="btnSaveFollowUp" type="button" class="px-4 py-2 text-xs sm:text-sm font-bold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white">Save Follow-up</button>
+            <a id="mSingleWhatsApp" href="#" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-bold rounded-xl bg-green-600 hover:bg-green-700 text-white">WhatsApp Reminder</a>
+          </div>
+        </div>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 shrink-0 flex-wrap">
+        <div class="flex items-center gap-2">
+          <button id="btnDeleteStudent" type="button" class="px-3.5 py-2 text-xs font-bold rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200">Delete</button>
+          <button id="btnToggleLeftStudent" type="button" class="px-3.5 py-2 text-xs font-bold rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300">Mark Left</button>
+        </div>
+        <button id="btnOpenEditStudent" type="button" class="px-4 py-2 text-xs font-bold rounded-xl bg-slate-900 hover:bg-slate-800 text-white">Edit Student</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 10: Attendance Desk -->
+  <div id="attendanceModal" class="hidden fixed inset-0 z-[60] flex flex-col bg-slate-50 overflow-hidden">
+    <div class="bg-white w-full h-full flex flex-col">
+      <div class="px-4 sm:px-6 py-4 bg-amber-500 text-white flex items-center justify-between gap-3 shrink-0 shadow-sm">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold leading-tight">Attendance Desk</h2>
+          <p class="text-xs text-amber-100">Daily Present / Absent &amp; WhatsApp Group Report</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" data-logout-trigger class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold rounded-xl bg-amber-600 hover:bg-rose-600 text-white transition">Logout</button>
+          <button type="button" id="btnCloseAttendanceModal" class="p-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="px-4 sm:px-6 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-end justify-between gap-3 shrink-0">
+        <div class="flex flex-wrap items-end gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Date</label>
+            <input id="attDateInput" type="date" class="px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Standard (Std)</label>
+            <select id="attStdFilter" class="px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white outline-none">
+              <option value="ALL">All Standards</option>
+            </select>
+          </div>
+          <button type="button" id="btnAttMarkAllPresent" class="px-3.5 py-2 text-xs font-bold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white">All Present</button>
+        </div>
+        <div class="hidden">
+          <button type="button" id="btnAttExportExcel"></button>
+          <button type="button" id="btnAttDownloadSample"></button>
+          <input id="attImportInput" type="file" accept=".xlsx,.xls,.csv" />
+        </div>
+      </div>
+      <div class="px-4 sm:px-6 py-2 bg-white border-b border-slate-200 flex items-center justify-between text-xs font-bold shrink-0">
+        <div class="flex items-center gap-4">
+          <span class="text-slate-600">Total: <strong id="attStatTotal" class="text-slate-900">0</strong></span>
+          <span class="text-emerald-600">Present: <strong id="attStatPresent">0</strong></span>
+          <span class="text-rose-600">Absent: <strong id="attStatAbsent">0</strong></span>
+        </div>
+        <span id="attSavedHint" class="text-emerald-600 font-semibold"></span>
+      </div>
+      <div id="attStudentList" class="p-4 sm:p-6 space-y-2.5 overflow-y-auto flex-1 bg-slate-50"></div>
+      <div class="px-4 sm:px-6 py-3 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <p class="text-xs text-slate-300">Share daily std-wise absent list to WhatsApp Group</p>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btnAttCopyReport" class="px-3.5 py-2 text-xs font-bold rounded-xl bg-slate-700 hover:bg-slate-600 text-white">Copy Report</button>
+          <button type="button" id="btnAttSendWaGroup" class="px-4 py-2 text-xs font-bold rounded-xl bg-green-500 hover:bg-green-600 text-white">Send WhatsApp Group</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 9: Account Dep Desk -->
+  <div id="accountDepModal" class="hidden fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/75 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+    <div class="animate-modal bg-white w-full max-w-3xl rounded-3xl shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between gap-3 shrink-0">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold leading-tight">Account Dep Desk</h2>
+          <p class="text-[11px] text-slate-300">Total Fees, Collected, Expenses &amp; Final Balance</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btnLockAccountDep" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-rose-600 hover:bg-rose-700 text-white">Lock &amp; Close</button>
+          <button type="button" data-logout-trigger class="px-3 py-1.5 text-xs font-bold rounded-xl bg-slate-800 hover:bg-rose-600 text-white">Logout</button>
+          <button type="button" id="btnCloseAccountDepModal" class="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="p-5 space-y-5 overflow-y-auto flex-1">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200">
+            <p class="text-[11px] font-semibold text-indigo-700 uppercase">Total Fees</p>
+            <p id="statTotalExpected" class="text-lg font-extrabold text-indigo-900 mt-1">••••••</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200">
+            <p class="text-[11px] font-semibold text-emerald-700 uppercase">Collected</p>
+            <p id="statTotalCollected" class="text-lg font-extrabold text-emerald-700 mt-1">••••••</p>
+            <p class="text-[10px] text-emerald-700 mt-1">Cash: <strong id="statCashTotal">••••</strong> • Bank: <strong id="statBankTotal">••••</strong></p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200">
+            <p class="text-[11px] font-semibold text-rose-700 uppercase">Expenses</p>
+            <p id="statTotalExpenses" class="text-lg font-extrabold text-rose-600 mt-1">••••••</p>
+            <p class="text-[10px] text-rose-700 mt-1">Cash: <strong id="statExpCashTotal">••••</strong> • Bank: <strong id="statExpBankTotal">••••</strong></p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-900 text-white">
+            <p class="text-[11px] font-semibold text-slate-300 uppercase">Final Balance</p>
+            <p id="statFinalBalance" class="text-2xl sm:text-3xl font-extrabold text-emerald-400 mt-1">••••••</p>
+          </div>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+          <h3 class="text-xs font-extrabold text-slate-700 uppercase tracking-wider">Add Expense (Kharch)</h3>
+          <form id="expenseForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <input id="expTitleInput" type="text" required placeholder="Expense title (e.g. Light bill, Rent)" class="sm:col-span-5 px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white outline-none" />
+            <input id="expAmountInput" type="number" min="1" required placeholder="Amount (₹)" class="sm:col-span-3 px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white outline-none" />
+            <select id="expModeInput" class="sm:col-span-2 px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white outline-none">
+              <option value="Cash">Cash</option>
+              <option value="Bank">Bank</option>
+            </select>
+            <button type="submit" class="sm:col-span-2 px-3 py-2 text-xs font-bold rounded-xl bg-rose-600 hover:bg-rose-700 text-white">Add</button>
+          </form>
+          <div id="expenseList" class="space-y-2 max-h-60 overflow-y-auto pt-1"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[120] px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-xl"></div>
+
+  <!-- MODAL 13: Role-Based Login Screen -->
+  <div id="loginModal" class="fixed inset-0 z-[100] flex items-center justify-center bg-[#07070c]/95 backdrop-blur-md p-4">
+    <form id="loginForm" class="animate-modal bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden border border-[#342670]/20">
+      <div class="px-6 py-6 bg-[#0b0b14] text-white text-center relative overflow-hidden">
+        <div class="absolute top-0 inset-x-0 h-1.5 flex">
+          <span class="flex-1 bg-[#342670]"></span>
+          <span class="flex-1 bg-[#06D6B0]"></span>
+          <span class="flex-1 bg-[#FF4D6D]"></span>
+          <span class="flex-1 bg-[#FFD60A]"></span>
+        </div>
+        <div class="w-24 h-24 mx-auto mb-3 rounded-2xl bg-[#07070c] border border-white/15 p-2 flex items-center justify-center shadow-lg">
+          <svg viewBox="0 0 260 280" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <g transform="translate(-22, -16) rotate(14 110 110)">
+              <path d="M 16 122 A 100 100 0 0 1 116 22 L 116 62 C 107 62 103 55 95 55 C 86 55 79 62 79 71 C 79 80 86 87 95 87 C 103 87 107 80 116 80 L 116 122 L 80 122 C 80 131 87 135 87 143 C 87 152 80 159 71 159 C 62 159 55 152 55 143 C 55 135 62 131 62 122 Z" fill="#2E1A6B"/>
+            </g>
+            <path d="M 148 40 C 194 43 224 72 229 116 C 231 128 228 138 223 145 L 222 154 L 198 154 C 198 144 205 139 205 131 C 205 122 198 115 189 115 C 180 115 173 122 173 131 C 173 139 180 144 180 154 L 148 154 L 148 114 C 138 114 133 121 125 121 C 116 121 109 114 109 105 C 109 96 116 89 125 89 C 133 89 138 96 148 96 Z" fill="#3CD3B7"/>
+            <path d="M 52 154 L 84 154 C 84 164 77 169 77 177 C 77 186 84 193 93 193 C 102 193 109 186 109 177 C 109 169 102 164 102 154 L 148 154 L 148 190 C 158 190 163 183 171 183 C 180 183 187 190 187 199 C 187 208 180 215 171 215 C 163 215 158 208 148 208 L 148 264 L 40 216 C 56 196 60 176 52 154 Z" fill="#FA4368"/>
+            <path d="M 148 154 L 180 154 C 180 144 173 139 173 131 C 173 122 180 115 189 115 C 198 115 205 122 205 131 C 205 139 198 144 198 154 L 222 154 C 224 160 227 166 231 172 C 236 180 241 187 241 193 C 241 198 235 201 227 202 C 222 203 220 206 221 209 C 223 212 222 214 218 215 C 216 216 216 218 217 220 C 218 223 216 226 212 228 C 208 230 207 235 206 240 C 204 249 195 253 184 251 C 173 249 164 244 157 252 L 148 264 L 148 208 C 158 208 163 215 171 215 C 180 215 187 208 187 199 C 187 190 180 183 171 183 C 163 183 158 190 148 190 Z" fill="#F8E018"/>
+          </svg>
+        </div>
+        <h2 class="text-xl font-extrabold tracking-tight">Athenas Scientific Classes</h2>
+        <p class="text-xs text-[#06D6B0] font-semibold mt-1">Login with Role or Mobile Number</p>
+      </div>
+      <div class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">User Role / Mobile</label>
+          <select id="loginRoleSelect" class="w-full px-3.5 py-2.5 text-sm font-semibold rounded-xl border border-slate-300 bg-white focus:border-[#342670] outline-none">
+            <option value="ADMIN">Admin (Full Access)</option>
+            <option value="FEES">Fees Collection User</option>
+            <option value="ATTENDANCE">Attendance User</option>
+            <option value="CUSTOM">Registered User (Mobile No)</option>
+          </select>
+        </div>
+        <div id="loginMobileWrap" class="hidden">
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Mobile Number</label>
+          <input id="loginMobileInput" type="tel" placeholder="10-digit mobile number" class="w-full px-3.5 py-2.5 text-sm font-semibold rounded-xl border border-slate-300 focus:border-[#342670] outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Password / PIN</label>
+          <input id="loginPasswordInput" type="password" inputmode="numeric" required placeholder="Enter password" class="w-full px-3.5 py-2.5 text-center text-base font-bold tracking-widest rounded-xl border border-slate-300 focus:border-[#342670] outline-none" />
+          <p id="loginErrorMsg" class="hidden text-xs text-[#FF4D6D] font-semibold text-center mt-1.5">Wrong password or not approved yet!</p>
+        </div>
+        <button type="submit" class="w-full py-2.5 text-sm font-bold rounded-xl bg-[#342670] hover:bg-[#261b54] text-white shadow-md transition active:scale-95">Login</button>
+        <div class="text-center pt-1">
+          <button type="button" id="btnOpenRequestAccess" class="text-xs font-bold text-[#342670] hover:text-[#FF4D6D] hover:underline transition">
+            + New User? Request Access (Admin Approval)
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <!-- Request Access Form -->
+    <form id="requestAccessForm" class="hidden animate-modal bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden border border-[#06D6B0]/30">
+      <div class="px-6 py-4 bg-[#0b0b14] text-white text-center relative overflow-hidden">
+        <div class="absolute top-0 inset-x-0 h-1.5 flex">
+          <span class="flex-1 bg-[#342670]"></span>
+          <span class="flex-1 bg-[#06D6B0]"></span>
+          <span class="flex-1 bg-[#FF4D6D]"></span>
+          <span class="flex-1 bg-[#FFD60A]"></span>
+        </div>
+        <h2 class="text-lg font-extrabold">Request New User Access</h2>
+        <p class="text-[11px] text-[#06D6B0] mt-0.5">Admin approval ke baad hi login hoga</p>
+      </div>
+      <div class="p-5 space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Full Name</label>
+          <input id="reqNameInput" type="text" required placeholder="e.g. Rahul Sir" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-[#06D6B0] outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Mobile Number</label>
+          <input id="reqMobileInput" type="tel" required placeholder="10-digit mobile number" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-[#06D6B0] outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Role</label>
+          <select id="reqRoleSelect" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-slate-300 bg-white focus:border-[#06D6B0] outline-none">
+            <option value="ATTENDANCE">Attendance User</option>
+            <option value="FEES">Fees Collection User</option>
+            <option value="ADMIN">Admin</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Set Password / PIN</label>
+          <input id="reqPasswordInput" type="password" inputmode="numeric" required placeholder="Create PIN/Password" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-[#06D6B0] outline-none" />
+        </div>
+        <div class="flex items-center gap-2 pt-1">
+          <button type="button" id="btnBackToLogin" class="flex-1 py-2 text-xs font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700">Back</button>
+          <button type="submit" class="flex-1 py-2 text-xs font-bold rounded-xl bg-[#06D6B0] hover:bg-[#05b897] text-slate-900">Send Request</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- MODAL 14: Admin Settings (Manage Users, Approvals & Passwords) -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-[85] flex items-center justify-center bg-slate-900/70 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+    <div class="animate-modal bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-extrabold">Admin Settings &amp; Users</h3>
+          <p class="text-[11px] text-slate-300">Manage Passwords, Users &amp; Approval Permissions</p>
+        </div>
+        <button type="button" id="btnCloseSettingsModal" class="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-5 overflow-y-auto flex-1">
+        <!-- Section 1: Add New User -->
+        <form id="addUserForm" class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-3">
+          <h4 class="text-xs font-extrabold text-indigo-900 uppercase tracking-wider">+ Add New User</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input id="newUserName" type="text" required placeholder="Name (e.g. Neha Ma'am)" class="px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white outline-none focus:border-indigo-500" />
+            <input id="newUserMobile" type="tel" required placeholder="Mobile No" class="px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white outline-none focus:border-indigo-500" />
+            <select id="newUserRole" class="px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl border border-slate-300 bg-white outline-none focus:border-indigo-500">
+              <option value="ATTENDANCE">Attendance User</option>
+              <option value="FEES">Fees Collection User</option>
+              <option value="ADMIN">Admin</option>
+            </select>
+            <input id="newUserPwd" type="password" inputmode="numeric" required placeholder="Password / PIN" class="px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white outline-none focus:border-indigo-500" />
+          </div>
+          <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer select-none">
+            <input id="newUserCanApprove" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+            <span>Give Approval Permission (Ye user bhi dusre users ko Approve kar sakta hai)</span>
+          </label>
+          <button type="submit" class="w-full py-2 text-xs font-bold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white transition active:scale-95">
+            Add &amp; Approve User
+          </button>
+        </form>
+
+        <!-- Section 2: Users & Approvals List -->
+        <div class="space-y-2.5">
+          <h4 class="text-xs font-extrabold text-slate-700 uppercase tracking-wider">Users &amp; Pending Approvals (<span id="usersCountText">0</span>)</h4>
+          <div id="usersListContainer" class="space-y-2 max-h-60 overflow-y-auto"></div>
+        </div>
+
+        <!-- Section 3: Default Role Passwords (Admin Only) -->
+        <form id="settingsPasswordForm" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+          <h4 class="text-xs font-extrabold text-slate-700 uppercase tracking-wider">Default Role Passwords</h4>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Admin &amp; Account Dep Password</label>
+            <input id="setAdminPwd" type="password" required class="w-full px-3 py-2 text-sm font-bold rounded-xl border border-slate-300 focus:border-indigo-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Fees Collection User Password</label>
+            <input id="setFeesPwd" type="password" required class="w-full px-3 py-2 text-sm font-bold rounded-xl border border-slate-300 focus:border-indigo-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Attendance User Password</label>
+            <input id="setAttPwd" type="password" required class="w-full px-3 py-2 text-sm font-bold rounded-xl border border-slate-300 focus:border-indigo-500 outline-none" />
+          </div>
+          <div class="flex items-center justify-end gap-2 pt-1">
+            <button type="button" id="btnCancelSettings" class="px-4 py-2 text-xs font-bold rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">Close</button>
+            <button type="submit" class="px-4 py-2 text-xs font-bold rounded-xl bg-slate-900 hover:bg-slate-800 text-white">Save Passwords</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const LS_PASSWORDS = 'classfees_passwords_v1';
+    let TOTALS_PASSWORD = '977586';
+    let USER_PASSWORDS = {
+      ADMIN: '977586',
+      FEES: '1234',
+      ATTENDANCE: '1234'
+    };
+    const LS_STUDENTS = 'classfees_students_v1';
+    const LS_EXPENSES = 'classfees_expenses_v1';
+    const LS_ATTENDANCE = 'classfees_attendance_v1';
+    const LS_USERS = 'classfees_users_v1';
+
+    let students = [];
+    let expenses = [];
+    let attendanceByDate = {};
+    let appUsers = [];
+    let currentUserObj = null;
+    let activeStudentId = null;
+    let totalsUnlocked = false;
+    let currentRole = null;
+
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBLrVViRd-TyvHBRmx0KU2XdRaair0nBZo",
+      authDomain: "athenas-scientific-classes.firebaseapp.com",
+      projectId: "athenas-scientific-classes",
+      storageBucket: "athenas-scientific-classes.firebasestorage.app",
+      messagingSenderId: "95883016316",
+      appId: "1:95883016316:web:a157d14c84af27a885b1f9",
+      measurementId: "G-BFSWTLPNVT"
+    };
+    let db = null;
+    let isCloudReady = false;
+
+    function loadLocal() {
+      try {
+        students = JSON.parse(localStorage.getItem(LS_STUDENTS) || '[]');
+        expenses = JSON.parse(localStorage.getItem(LS_EXPENSES) || '[]');
+        attendanceByDate = JSON.parse(localStorage.getItem(LS_ATTENDANCE) || '{}');
+        appUsers = JSON.parse(localStorage.getItem(LS_USERS) || '[]');
+        const savedPwds = JSON.parse(localStorage.getItem(LS_PASSWORDS) || 'null');
+        if (savedPwds && savedPwds.ADMIN) {
+          USER_PASSWORDS = {
+            ADMIN: String(savedPwds.ADMIN),
+            FEES: String(savedPwds.FEES || '1234'),
+            ATTENDANCE: String(savedPwds.ATTENDANCE || '1234')
+          };
+          TOTALS_PASSWORD = USER_PASSWORDS.ADMIN;
+        }
+      } catch (e) {
+        students = []; expenses = []; attendanceByDate = {}; appUsers = [];
+      }
+    }
+
+    function persistLocal() {
+      try {
+        localStorage.setItem(LS_STUDENTS, JSON.stringify(students));
+        localStorage.setItem(LS_EXPENSES, JSON.stringify(expenses));
+        localStorage.setItem(LS_ATTENDANCE, JSON.stringify(attendanceByDate));
+        localStorage.setItem(LS_USERS, JSON.stringify(appUsers));
+      } catch (e) {}
+    }
+
+    function setSyncStatus(isOnline, message) {
+      const dot = document.getElementById('syncDot');
+      const text = document.getElementById('syncStatusText');
+      if (dot) dot.className = isOnline ? 'inline-block w-2 h-2 rounded-full bg-emerald-500' : 'inline-block w-2 h-2 rounded-full bg-amber-400';
+      if (text) text.textContent = message || (isOnline ? 'Cloud Sync Live' : 'Local Sync Active');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function todayISO() { return new Date().toISOString().split('T')[0]; }
+    function formatINR(val) { return '₹' + Number(val || 0).toLocaleString('en-IN'); }
+
+    function getStudentTotals(s) {
+      const total = (Number(s.inst1) || 0) + (Number(s.inst2) || 0) + (Number(s.inst3) || 0) + (Number(s.inst4) || 0);
+      const paid = (Number(s.paid1) || 0) + (Number(s.paid2) || 0) + (Number(s.paid3) || 0) + (Number(s.paid4) || 0);
+      return { total, paid, pending: Math.max(0, total - paid) };
+    }
+
+    function renderDashboard() {
+      const activeStudents = students.filter(s => !s.isLeft);
+      let totalExpected = 0, totalCollected = 0, totalPending = 0, paidCount = 0, pendingCount = 0, cashTotal = 0, bankTotal = 0;
+
+      activeStudents.forEach(s => {
+        const { total, paid, pending } = getStudentTotals(s);
+        totalExpected += total; totalCollected += paid; totalPending += pending;
+        if (pending === 0 && total > 0) paidCount++;
+        else if (pending > 0) pendingCount++;
+        if (Array.isArray(s.payments)) {
+          s.payments.forEach(p => {
+            if ((p.mode || '').toLowerCase() === 'bank') bankTotal += Number(p.amount) || 0;
+            else cashTotal += Number(p.amount) || 0;
+          });
+        }
+      });
+
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setTxt('statTotalStudents', activeStudents.length);
+      setTxt('statPaidCount', `${paidCount} Fully Paid`);
+      setTxt('statTotalPending', formatINR(totalPending));
+      setTxt('statPendingCount', `${pendingCount} Students Pending`);
+
+      let expTotal = 0, expCash = 0, expBank = 0;
+      expenses.forEach(e => {
+        const amt = Number(e.amount) || 0;
+        expTotal += amt;
+        if ((e.mode || '').toLowerCase() === 'bank') expBank += amt;
+        else expCash += amt;
+      });
+
+      if (totalsUnlocked) {
+        setTxt('statTotalExpected', formatINR(totalExpected));
+        setTxt('statTotalCollected', formatINR(totalCollected));
+        setTxt('statCashTotal', formatINR(cashTotal));
+        setTxt('statBankTotal', formatINR(bankTotal));
+        setTxt('statTotalExpenses', formatINR(expTotal));
+        setTxt('statExpCashTotal', formatINR(expCash));
+        setTxt('statExpBankTotal', formatINR(expBank));
+        setTxt('statFinalBalance', formatINR(totalCollected - expTotal));
+      } else {
+        ['statTotalExpected', 'statTotalCollected', 'statTotalExpenses', 'statFinalBalance'].forEach(id => setTxt(id, '••••••'));
+        ['statCashTotal', 'statBankTotal', 'statExpCashTotal', 'statExpBankTotal'].forEach(id => setTxt(id, '••••'));
+      }
+    }
+
+    function renderAll() {
+      renderDashboard();
+      const container = document.getElementById('studentListContainer');
+      const visEl = document.getElementById('visibleCount');
+      if (!container) return;
+      if (visEl) visEl.textContent = students.length;
+      if (students.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl p-10 text-center border border-slate-200"><p class="text-sm text-slate-500 font-medium">No students found. Add a student or import Excel.</p></div>`;
+        return;
+      }
+      container.innerHTML = students.map(s => {
+        const { total, paid, pending } = getStudentTotals(s);
+        return `<div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 truncate">${s.name || 'Student'}</h3>
+            <p class="text-xs text-slate-500">GR: ${s.grNo || '-'} • Std: ${s.std || '-'} • ${s.mobile || '-'}</p>
+          </div>
+          <div class="text-right">
+            <p class="text-xs text-slate-500">Paid: <strong class="text-emerald-600">${formatINR(paid)}</strong> / ${formatINR(total)}</p>
+            <p class="text-sm font-extrabold ${pending > 0 ? 'text-rose-600' : 'text-emerald-600'}">Pending: ${formatINR(pending)}</p>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function updateAttStdDropdown() {
+      const sel = document.getElementById('attStdFilter');
+      if (!sel) return;
+      const stds = [...new Set(students.map(s => s.std).filter(Boolean))].sort();
+      sel.innerHTML = `<option value="ALL">All Standards</option>` + stds.map(st => `<option value="${st}">${st}</option>`).join('');
+    }
+
+    function renderAttendanceList() {
+      const container = document.getElementById('attStudentList');
+      if (!container) return;
+      const dateKey = document.getElementById('attDateInput').value || todayISO();
+      const stdFilter = document.getElementById('attStdFilter').value || 'ALL';
+      const dayMap = attendanceByDate[dateKey] || {};
+      const list = students.filter(s => !s.isLeft && (stdFilter === 'ALL' || s.std === stdFilter));
+      let present = 0, absent = 0;
+      list.forEach(s => { if (dayMap[s.id] === 'P') present++; else if (dayMap[s.id] === 'A') absent++; });
+      document.getElementById('attStatTotal').textContent = list.length;
+      document.getElementById('attStatPresent').textContent = present;
+      document.getElementById('attStatAbsent').textContent = absent;
+      if (list.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">No students found for selected standard.</p>`;
+        return;
+      }
+      container.innerHTML = list.map(s => {
+        const status = dayMap[s.id] || '';
+        return `<div class="bg-white rounded-2xl p-3 border border-slate-200 flex items-center justify-between gap-2">
+          <div>
+            <p class="text-sm font-bold text-slate-900">${s.name || 'Student'}</p>
+            <p class="text-xs text-slate-500">GR: ${s.grNo || '-'} • Std: ${s.std || '-'}</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="px-2.5 py-1 text-xs font-bold rounded-lg ${status === 'P' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-500'}">P</span>
+            <span class="px-2.5 py-1 text-xs font-bold rounded-lg ${status === 'A' ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-500'}">A</span>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    async function initFirebase() {
+      loadLocal();
+      if (typeof firebase === 'undefined') { setSyncStatus(false, 'Local Sync Active'); renderAll(); return; }
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+        db = firebase.firestore();
+        isCloudReady = true;
+        setSyncStatus(true, 'Cloud Sync Live');
+
+        db.collection('students').onSnapshot((snap) => {
+          const list = []; snap.forEach((doc) => list.push({ id: doc.id, ...doc.data() }));
+          students = list; persistLocal(); renderAll();
+        }, () => setSyncStatus(false, 'Local Fallback'));
+
+        db.collection('expenses').onSnapshot((snap) => {
+          const list = []; snap.forEach((doc) => list.push({ id: doc.id, ...doc.data() }));
+          list.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+          expenses = list; persistLocal(); renderDashboard();
+        });
+
+        db.collection('attendance').onSnapshot((snap) => {
+          const map = {}; snap.forEach((doc) => { map[doc.id] = doc.data() || {}; });
+          attendanceByDate = map; persistLocal();
+          if (!document.getElementById('attendanceModal').classList.contains('hidden')) renderAttendanceList();
+        });
+
+        db.collection('settings').doc('passwords').onSnapshot((doc) => {
+          if (doc.exists && doc.data()?.ADMIN) {
+            const d = doc.data();
+            USER_PASSWORDS = { ADMIN: String(d.ADMIN), FEES: String(d.FEES || '1234'), ATTENDANCE: String(d.ATTENDANCE || '1234') };
+            TOTALS_PASSWORD = USER_PASSWORDS.ADMIN;
+            try { localStorage.setItem(LS_PASSWORDS, JSON.stringify(USER_PASSWORDS)); } catch (e) {}
+          }
+        });
+
+        db.collection('users').onSnapshot((snap) => {
+          const list = []; snap.forEach((doc) => list.push({ id: doc.id, ...doc.data() }));
+          appUsers = list; persistLocal();
+          if (!document.getElementById('settingsModal').classList.contains('hidden')) renderUsersList();
+        });
+      } catch (err) {
+        setSyncStatus(false, 'Local Sync Active'); renderAll();
+      }
+    }
+
+    function applyRoleUI(role, userObj = null) {
+      currentRole = role;
+      currentUserObj = userObj;
+      const canApprove = role === 'ADMIN' || !!(userObj && userObj.canApprove);
+      const btnAdd = document.getElementById('btnAddStudent');
+      const btnAtt = document.getElementById('btnOpenAttendance');
+      const btnHub = document.getElementById('btnOpenImpExpHub');
+      const btnSettings = document.getElementById('btnOpenSettings');
+      const mainEl = document.querySelector('main');
+      const accBtn = document.querySelector('[data-toggle-lock]');
+      const attCloseBtn = document.getElementById('btnCloseAttendanceModal');
+
+      if (btnSettings) btnSettings.classList.toggle('hidden', !canApprove);
+
+      if (role === 'ADMIN') {
+        btnAdd.classList.remove('hidden'); btnAtt.classList.remove('hidden'); btnHub.classList.remove('hidden');
+        mainEl.classList.remove('hidden'); if (accBtn) accBtn.classList.remove('hidden');
+        if (attCloseBtn) attCloseBtn.classList.remove('hidden');
+        totalsUnlocked = true; renderAll();
+      } else if (role === 'FEES') {
+        btnAdd.classList.remove('hidden'); btnAtt.classList.add('hidden'); btnHub.classList.remove('hidden');
+        mainEl.classList.remove('hidden'); if (accBtn) accBtn.classList.add('hidden');
+        totalsUnlocked = false;
+        document.getElementById('attendanceModal').classList.add('hidden');
+        document.getElementById('accountDepModal').classList.add('hidden');
+        renderAll();
+      } else if (role === 'ATTENDANCE') {
+        btnAdd.classList.add('hidden'); btnAtt.classList.remove('hidden'); btnHub.classList.add('hidden');
+        mainEl.classList.add('hidden'); if (attCloseBtn) attCloseBtn.classList.add('hidden');
+        totalsUnlocked = false;
+        document.getElementById('attDateInput').value = document.getElementById('attDateInput').value || todayISO();
+        updateAttStdDropdown(); renderAttendanceList();
+        document.getElementById('attendanceModal').classList.remove('hidden');
+      }
+    }
+
+    async function saveUserRecord(u) {
+      const idx = appUsers.findIndex(x => x.id === u.id);
+      if (idx >= 0) appUsers[idx] = { ...appUsers[idx], ...u };
+      else appUsers.push(u);
+      persistLocal(); renderUsersList();
+      if (isCloudReady && db) {
+        try { await db.collection('users').doc(u.id).set(u, { merge: true }); } catch (e) {}
+      }
+    }
+
+    async function removeUserRecord(id) {
+      appUsers = appUsers.filter(x => x.id !== id);
+      persistLocal(); renderUsersList();
+      if (isCloudReady && db) {
+        try { await db.collection('users').doc(id).delete(); } catch (e) {}
+      }
+    }
+
+    function renderUsersList() {
+      const container = document.getElementById('usersListContainer');
+      const countEl = document.getElementById('usersCountText');
+      if (!container) return;
+      countEl.textContent = appUsers.length;
+      if (appUsers.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">Abhi koi extra user add nahi hua hai.</p>`;
+        return;
+      }
+      container.innerHTML = appUsers.map(u => {
+        const isPending = !u.approved;
+        return `
+          <div class="p-3 rounded-2xl border ${isPending ? 'bg-amber-50 border-amber-300' : 'bg-white border-slate-200'} space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-sm font-bold text-slate-900 truncate">${u.name} <span class="text-[11px] font-semibold text-indigo-600">(${u.role})</span></p>
+                <p class="text-[11px] text-slate-500">Mobile: <strong>${u.mobile}</strong></p>
+              </div>
+              <span class="px-2 py-0.5 text-[10px] font-bold rounded-md ${isPending ? 'bg-amber-200 text-amber-900' : 'bg-emerald-100 text-emerald-700'}">
+                ${isPending ? 'PENDING APPROVAL' : 'APPROVED'}
+              </span>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
+              <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-700 cursor-pointer">
+                <input type="checkbox" data-toggle-approve-perm="${u.id}" ${u.canApprove ? 'checked' : ''} class="w-3.5 h-3.5 rounded border-slate-300 text-indigo-600" />
+                <span>Can Approve Users</span>
+              </label>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-toggle-user-approved="${u.id}" class="px-2.5 py-1 text-[11px] font-bold rounded-lg ${isPending ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-amber-100 hover:bg-amber-200 text-amber-900'} transition">
+                  ${isPending ? 'Approve' : 'Block'}
+                </button>
+                <button type="button" data-del-user="${u.id}" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition">
+                  Delete
+                </button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+
+      container.querySelectorAll('[data-toggle-user-approved]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const u = appUsers.find(x => x.id === btn.dataset.toggleUserApproved);
+          if (!u) return;
+          saveUserRecord({ ...u, approved: !u.approved });
+          showToast(!u.approved ? `${u.name} Approved ✓` : `${u.name} Blocked`);
+        });
+      });
+      container.querySelectorAll('[data-toggle-approve-perm]').forEach(chk => {
+        chk.addEventListener('change', (e) => {
+          const u = appUsers.find(x => x.id === chk.dataset.toggleApprovePerm);
+          if (!u) return;
+          saveUserRecord({ ...u, canApprove: e.target.checked });
+          showToast(`Approval permission ${e.target.checked ? 'given' : 'removed'} for ${u.name}`);
+        });
+      });
+      container.querySelectorAll('[data-del-user]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          removeUserRecord(btn.dataset.delUser);
+          showToast('User deleted');
+        });
+      });
+    }
+
+    // Settings Modal
+    document.getElementById('btnOpenSettings').addEventListener('click', () => {
+      const canApprove = currentRole === 'ADMIN' || !!(currentUserObj && currentUserObj.canApprove);
+      if (!canApprove) return;
+      document.getElementById('setAdminPwd').value = USER_PASSWORDS.ADMIN;
+      document.getElementById('setFeesPwd').value = USER_PASSWORDS.FEES;
+      document.getElementById('setAttPwd').value = USER_PASSWORDS.ATTENDANCE;
+      document.getElementById('settingsPasswordForm').classList.toggle('hidden', currentRole !== 'ADMIN');
+      renderUsersList();
+      document.getElementById('settingsModal').classList.remove('hidden');
+    });
+    const closeSettingsModal = () => document.getElementById('settingsModal').classList.add('hidden');
+    document.getElementById('btnCloseSettingsModal').addEventListener('click', closeSettingsModal);
+    document.getElementById('btnCancelSettings').addEventListener('click', closeSettingsModal);
+
+    // Save Default Role Passwords
+    document.getElementById('settingsPasswordForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const newPwds = {
+        ADMIN: document.getElementById('setAdminPwd').value.trim(),
+        FEES: document.getElementById('setFeesPwd').value.trim(),
+        ATTENDANCE: document.getElementById('setAttPwd').value.trim()
+      };
+      if (!newPwds.ADMIN || !newPwds.FEES || !newPwds.ATTENDANCE) { showToast('Fill all passwords'); return; }
+      USER_PASSWORDS = newPwds;
+      TOTALS_PASSWORD = newPwds.ADMIN;
+      try { localStorage.setItem(LS_PASSWORDS, JSON.stringify(USER_PASSWORDS)); } catch (err) {}
+      if (isCloudReady && db) {
+        try { await db.collection('settings').doc('passwords').set(newPwds, { merge: true }); } catch (err) {}
+      }
+      showToast('Passwords saved ✓');
+    });
+
+    // Add New User Form
+    document.getElementById('addUserForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('newUserName').value.trim();
+      const mobile = document.getElementById('newUserMobile').value.replace(/\D/g, '');
+      const role = document.getElementById('newUserRole').value;
+      const password = document.getElementById('newUserPwd').value.trim();
+      const canApprove = document.getElementById('newUserCanApprove').checked;
+      if (!name || !mobile || !password) { showToast('Fill all user details'); return; }
+      await saveUserRecord({ id: 'u_' + mobile, name, mobile, role, password, canApprove, approved: true, createdAt: todayISO() });
+      e.target.reset();
+      showToast(`${name} added & approved ✓`);
+    });
+
+    // Logout
+    const performLogout = () => {
+      currentRole = null; totalsUnlocked = false;
+      document.getElementById('attendanceModal').classList.add('hidden');
+      document.getElementById('accountDepModal').classList.add('hidden');
+      document.getElementById('settingsModal').classList.add('hidden');
+      document.getElementById('loginPasswordInput').value = '';
+      document.getElementById('loginErrorMsg').classList.add('hidden');
+      document.getElementById('loginModal').classList.remove('hidden');
+    };
+    document.getElementById('btnLogoutUser').addEventListener('click', performLogout);
+    document.querySelectorAll('[data-logout-trigger]').forEach(btn => btn.addEventListener('click', performLogout));
+
+    // Login & Request Access
+    document.getElementById('loginRoleSelect').addEventListener('change', (e) => {
+      document.getElementById('loginMobileWrap').classList.toggle('hidden', e.target.value !== 'CUSTOM');
+    });
+    document.getElementById('btnOpenRequestAccess').addEventListener('click', () => {
+      document.getElementById('loginForm').classList.add('hidden');
+      document.getElementById('requestAccessForm').classList.remove('hidden');
+    });
+    document.getElementById('btnBackToLogin').addEventListener('click', () => {
+      document.getElementById('requestAccessForm').classList.add('hidden');
+      document.getElementById('loginForm').classList.remove('hidden');
+    });
+    document.getElementById('requestAccessForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('reqNameInput').value.trim();
+      const mobile = document.getElementById('reqMobileInput').value.replace(/\D/g, '');
+      const role = document.getElementById('reqRoleSelect').value;
+      const password = document.getElementById('reqPasswordInput').value.trim();
+      if (!name || !mobile || !password) { showToast('Fill all details'); return; }
+      await saveUserRecord({ id: 'u_' + mobile, name, mobile, role, password, canApprove: false, approved: false, createdAt: todayISO() });
+      e.target.reset();
+      document.getElementById('requestAccessForm').classList.add('hidden');
+      document.getElementById('loginForm').classList.remove('hidden');
+      showToast('Request sent! Admin approval ke baad login karein.');
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const role = document.getElementById('loginRoleSelect').value;
+      const enteredPwd = document.getElementById('loginPasswordInput').value.trim();
+      const errMsg = document.getElementById('loginErrorMsg');
+
+      if (role === 'CUSTOM') {
+        const mob = document.getElementById('loginMobileInput').value.replace(/\D/g, '');
+        const u = appUsers.find(x => x.mobile === mob && x.password === enteredPwd);
+        if (!u) { errMsg.textContent = 'Invalid mobile number or password!'; errMsg.classList.remove('hidden'); return; }
+        if (!u.approved) { errMsg.textContent = 'Account pending Admin approval!'; errMsg.classList.remove('hidden'); return; }
+        errMsg.classList.add('hidden');
+        document.getElementById('loginModal').classList.add('hidden');
+        applyRoleUI(u.role, u);
+        showToast(`Welcome ${u.name} ✓`);
+        return;
+      }
+
+      if (enteredPwd === USER_PASSWORDS[role]) {
+        errMsg.classList.add('hidden');
+        document.getElementById('loginModal').classList.add('hidden');
+        applyRoleUI(role, null);
+        showToast(`Logged in as ${role} ✓`);
+      } else {
+        errMsg.textContent = 'Wrong password! Try again.';
+        errMsg.classList.remove('hidden');
+      }
+    });
+
+    initFirebase();
+  </script>
+</body>
+</html>

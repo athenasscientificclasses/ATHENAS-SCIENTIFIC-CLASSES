@@ -17,10 +17,6 @@
   <!-- SheetJS for Excel / CSV Import & Export -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
-  <!-- Firebase SDK (v10 Compat for direct browser real-time sync) -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-
   <style>
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -60,8 +56,8 @@
         <div>
           <h1 class="text-base sm:text-lg font-extrabold text-[#342670] leading-tight">Athenas Scientific Classes</h1>
           <div class="flex items-center gap-2 text-xs text-slate-500">
-            <span id="syncDot" class="inline-block w-2 h-2 rounded-full bg-amber-400"></span>
-            <span id="syncStatusText">Connecting...</span>
+            <span id="syncDot" class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span id="syncStatusText">Local Preview Active</span>
           </div>
         </div>
       </div>
@@ -161,17 +157,130 @@
           </select>
         </div>
       </div>
-      <div class="text-xs text-slate-500 pt-2">Showing <strong id="visibleCount">0</strong> student(s)</div>
+      <div class="text-xs text-slate-500 pt-2">Showing <strong id="visibleCount">0</strong> student(s) • Tap any student to manage installments</div>
     </section>
 
     <!-- 3. Student List -->
-    <section id="studentListContainer" class="space-y-3">
-      <div class="bg-white rounded-2xl p-10 text-center border border-slate-200">
-        <div class="inline-block w-8 h-8 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mb-3"></div>
-        <p class="text-sm text-slate-500 font-medium">Loading student fee records...</p>
-      </div>
-    </section>
+    <section id="studentListContainer" class="space-y-3"></section>
   </main>
+
+  <!-- MODAL: Add Student -->
+  <div id="addStudentModal" class="hidden fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/65 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+    <form id="addStudentForm" class="animate-modal bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden my-auto">
+      <div class="px-5 py-4 bg-[#342670] text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold">Add New Student</h3>
+          <p class="text-[11px] text-indigo-200">Total fee auto-splits into 4 installments</p>
+        </div>
+        <button type="button" id="btnCloseAddStudent" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Student Name</label>
+          <input id="addStuName" type="text" required placeholder="e.g. Kabir Joshi" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 outline-none focus:border-[#342670]" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">GR No</label>
+            <input id="addStuGR" type="text" placeholder="e.g. 104" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 outline-none focus:border-[#342670]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Standard (Std)</label>
+            <input id="addStuStd" type="text" required placeholder="e.g. 10th" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 outline-none focus:border-[#342670]" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Mobile No</label>
+            <input id="addStuMobile" type="tel" placeholder="10-digit number" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 outline-none focus:border-[#342670]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Batch / Desk</label>
+            <input id="addStuDesk" type="text" placeholder="e.g. Morning" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 outline-none focus:border-[#342670]" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Total Fee (₹)</label>
+          <input id="addStuFee" type="number" min="0" required placeholder="e.g. 16000" class="w-full px-3 py-2 text-sm font-bold rounded-xl border border-slate-300 outline-none focus:border-[#342670]" />
+        </div>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
+        <button type="button" id="btnCancelAddStudent" class="px-4 py-2 text-xs font-bold rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">Cancel</button>
+        <button type="submit" class="px-4 py-2 text-xs font-bold rounded-xl bg-[#342670] hover:bg-[#261b54] text-white">Add Student</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- MODAL: Student Detail & Installments -->
+  <div id="studentModal" class="hidden fixed inset-0 z-[65] flex items-center justify-center bg-slate-900/65 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+    <div class="animate-modal bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+      <!-- Header -->
+      <div class="px-5 py-4 bg-[#0b0b14] text-white flex items-start justify-between gap-3 shrink-0">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 id="mStudentName" class="text-lg font-extrabold truncate">Student Name</h2>
+            <span id="mStudentGR" class="px-2 py-0.5 text-xs font-bold rounded-lg bg-[#342670] text-indigo-100">GR: -</span>
+          </div>
+          <p id="mStudentMeta" class="text-xs text-slate-300 mt-1">Std: - • Mobile: -</p>
+        </div>
+        <button id="btnCloseStudentModal" type="button" class="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="p-5 space-y-4 overflow-y-auto flex-1">
+        <div class="grid grid-cols-3 gap-2.5 text-center">
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+            <p class="text-[11px] font-bold text-slate-500 uppercase">Total Fee</p>
+            <p id="mTotalFee" class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">₹0</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
+            <p class="text-[11px] font-bold text-emerald-700 uppercase">Paid</p>
+            <p id="mPaidFee" class="text-base sm:text-lg font-extrabold text-emerald-700 mt-0.5">₹0</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200">
+            <p class="text-[11px] font-bold text-rose-700 uppercase">Pending</p>
+            <p id="mPendingFee" class="text-base sm:text-lg font-extrabold text-rose-600 mt-0.5">₹0</p>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <h3 class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">Installments (Tap to Mark Paid)</h3>
+          <div id="mInstallmentsList" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 shrink-0">
+        <button id="btnDeleteStudent" type="button" class="px-4 py-2 text-xs font-bold rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 transition">
+          Delete
+        </button>
+        <a id="mSingleWhatsApp" href="#" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-bold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition active:scale-95">
+          WhatsApp Reminder
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Confirm Delete Student -->
+  <div id="confirmDeleteModal" class="hidden fixed inset-0 z-[90] flex items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4">
+    <div class="animate-modal bg-white w-full max-w-xs rounded-3xl shadow-2xl p-5 text-center space-y-4">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+      </div>
+      <div>
+        <h3 class="text-base font-extrabold text-slate-900">Delete Student?</h3>
+        <p id="confirmDeleteText" class="text-xs text-slate-500 mt-1">Are you sure you want to remove this student?</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btnCancelDelete" type="button" class="flex-1 py-2 text-xs font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700">Cancel</button>
+        <button id="btnConfirmDelete" type="button" class="flex-1 py-2 text-xs font-bold rounded-xl bg-rose-600 hover:bg-rose-700 text-white">Delete</button>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL: Attendance Desk -->
   <div id="attendanceModal" class="hidden fixed inset-0 z-[60] flex flex-col bg-slate-50 overflow-hidden">
@@ -202,6 +311,7 @@
           </div>
           <button type="button" id="btnAttMarkAllPresent" class="px-3.5 py-2 text-xs font-bold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white">All Present</button>
         </div>
+        <input id="attImportInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
       </div>
       <div class="px-4 sm:px-6 py-2 bg-white border-b border-slate-200 flex items-center gap-4 text-xs font-bold shrink-0">
         <span class="text-slate-600">Total: <strong id="attStatTotal" class="text-slate-900">0</strong></span>
@@ -266,10 +376,113 @@
     </div>
   </div>
 
+  <!-- MODAL: Unified Import / Export Hub -->
+  <div id="impExpHubModal" class="hidden fixed inset-0 z-[72] flex items-center justify-center bg-slate-900/70 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+    <div class="animate-modal bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden my-auto">
+      <div class="px-5 py-4 bg-emerald-600 text-white flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold leading-tight">Import / Export Hub</h3>
+          <p class="text-[11px] text-emerald-100">Fees aur Attendance ke saare Excel options ek hi jagah</p>
+        </div>
+        <button type="button" id="btnCloseImpExpHub" class="p-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-2.5">
+          <h4 class="text-xs font-extrabold text-indigo-900 uppercase tracking-wider">Fees &amp; Students Excel</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button type="button" id="hubBtnFeesImport" class="px-3 py-2.5 text-xs font-bold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition active:scale-95">Import Excel</button>
+            <button type="button" id="hubBtnFeesExport" class="px-3 py-2.5 text-xs font-bold rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 transition active:scale-95">Export Excel</button>
+            <button type="button" id="hubBtnFeesSample" class="px-3 py-2.5 text-xs font-bold rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-900 border border-indigo-200 transition active:scale-95">Sample Excel</button>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-2.5">
+          <h4 class="text-xs font-extrabold text-amber-900 uppercase tracking-wider">Attendance Excel (Matrix Format)</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button type="button" id="hubBtnAttImport" class="px-3 py-2.5 text-xs font-bold rounded-xl bg-amber-500 hover:bg-amber-600 text-white transition active:scale-95">Import Excel</button>
+            <button type="button" id="hubBtnAttExport" class="px-3 py-2.5 text-xs font-bold rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 transition active:scale-95">Export Excel</button>
+            <button type="button" id="hubBtnAttSample" class="px-3 py-2.5 text-xs font-bold rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 transition active:scale-95">Sample Excel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Import Fees Excel / CSV -->
+  <div id="importModal" class="hidden fixed inset-0 z-[75] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="animate-modal bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-emerald-600 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold">Import Fees Excel / CSV</h3>
+          <p class="text-[11px] text-emerald-100">Same GR No auto-updates existing student data</p>
+        </div>
+        <button type="button" id="btnCloseImportModal" class="p-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="p-4 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 text-center space-y-2">
+          <input id="excelFileInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+          <label for="excelFileInput" class="inline-flex items-center justify-center px-4 py-2 text-xs font-bold rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 cursor-pointer">
+            Choose Excel / CSV File
+          </label>
+          <p id="importFileName" class="text-xs text-slate-500">No file selected</p>
+        </div>
+        <div id="importPreviewBox" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800"></div>
+        <label class="flex items-start gap-2 text-xs text-slate-700 cursor-pointer">
+          <input id="chkReplaceAllImport" type="checkbox" class="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+          <span><strong>Replace all existing data</strong> (Excel ke hisab se sab update karo — jo Excel mein nahi hai wo hat jayega)</span>
+        </label>
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button type="button" id="btnDownloadSample" class="px-3 py-2 text-xs font-bold rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200">
+            Download Sample
+          </button>
+          <button type="button" id="btnConfirmImport" disabled class="px-4 py-2 text-xs font-bold rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white">
+            Import Students
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Attendance Export Date Range -->
+  <div id="attExportModal" class="hidden fixed inset-0 z-[75] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <form id="attExportForm" class="animate-modal bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-amber-500 text-white">
+        <h3 class="text-base font-extrabold">Export Attendance Excel</h3>
+        <p class="text-xs text-amber-100 mt-0.5">Kab se kab tak ka report chahiye?</p>
+      </div>
+      <div class="p-5 space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">From Date (Kab se)</label>
+          <input id="attExpFromDate" type="date" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 outline-none focus:border-amber-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">To Date (Kab tak)</label>
+          <input id="attExpToDate" type="date" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 outline-none focus:border-amber-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Status Report Filter</label>
+          <select id="attExpStatusFilter" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white outline-none focus:border-amber-500">
+            <option value="ALL">All (Present &amp; Absent — P / A)</option>
+            <option value="A">Only Absent (A) Report</option>
+            <option value="P">Only Present (P) Report</option>
+          </select>
+        </div>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
+        <button type="button" id="btnCancelAttExport" class="px-4 py-2 text-xs font-bold rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">Cancel</button>
+        <button type="submit" class="px-4 py-2 text-xs font-bold rounded-xl bg-amber-500 hover:bg-amber-600 text-white">Download Excel</button>
+      </div>
+    </form>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[120] px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-xl"></div>
 
-  <!-- MODAL: Role-Based Login Screen -->
+  <!-- MODAL: Role-Based Login Screen (NO DEFAULT PIN HINTS) -->
   <div id="loginModal" class="fixed inset-0 z-[100] flex items-center justify-center bg-[#07070c]/95 backdrop-blur-md p-4">
     <form id="loginForm" class="animate-modal bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden border border-[#342670]/20">
       <div class="px-6 py-6 bg-[#0b0b14] text-white text-center relative overflow-hidden">
@@ -425,45 +638,87 @@
   </div>
 
   <script>
-    const LS_PASSWORDS = 'classfees_passwords_v1';
-    let TOTALS_PASSWORD = '977586';
-    let USER_PASSWORDS = { ADMIN: '977586', FEES: '1234', ATTENDANCE: '1234' };
-    const LS_STUDENTS = 'classfees_students_v1';
-    const LS_EXPENSES = 'classfees_expenses_v1';
-    const LS_ATTENDANCE = 'classfees_attendance_v1';
-    const LS_USERS = 'classfees_users_v1';
+    const LS_PASSWORDS = 'athenas_preview_passwords_v3';
+    const LS_STUDENTS = 'athenas_preview_students_v3';
+    const LS_EXPENSES = 'athenas_preview_expenses_v3';
+    const LS_ATTENDANCE = 'athenas_preview_attendance_v3';
+    const LS_USERS = 'athenas_preview_users_v3';
 
+    let USER_PASSWORDS = { ADMIN: '977586', FEES: '1234', ATTENDANCE: '1234' };
     let students = [];
     let expenses = [];
     let attendanceByDate = {};
     let appUsers = [];
+    let parsedImportRows = [];
+    let activeStudentId = null;
     let currentUserObj = null;
     let totalsUnlocked = false;
     let currentRole = null;
-
-    const FIREBASE_CONFIG = {
-      apiKey: "AIzaSyBLrVViRd-TyvHBRmx0KU2XdRaair0nBZo",
-      authDomain: "athenas-scientific-classes.firebaseapp.com",
-      projectId: "athenas-scientific-classes",
-      storageBucket: "athenas-scientific-classes.firebasestorage.app",
-      messagingSenderId: "95883016316",
-      appId: "1:95883016316:web:a157d14c84af27a885b1f9",
-      measurementId: "G-BFSWTLPNVT"
-    };
-    let db = null;
-    let isCloudReady = false;
 
     const openModal = (id) => document.getElementById(id)?.classList.remove('hidden');
     const closeModal = (id) => document.getElementById(id)?.classList.add('hidden');
     const todayISO = () => new Date().toISOString().split('T')[0];
     const formatINR = (val) => '₹' + Number(val || 0).toLocaleString('en-IN');
 
+    // Pre-load sample data for instant interactive preview
+    function getDefaultStudents() {
+      return [
+        {
+          id: 's_101', grNo: '101', name: 'Aarav Patel', std: '10th', mobile: '9876543210', desk: 'Morning',
+          inst1: 4000, inst2: 4000, inst3: 4000, inst4: 4000,
+          paid1: 4000, paid2: 4000, paid3: 0, paid4: 0,
+          payments: [
+            { inst: 1, amount: 4000, mode: 'Cash', date: todayISO() },
+            { inst: 2, amount: 4000, mode: 'Bank', date: todayISO() }
+          ],
+          isLeft: false
+        },
+        {
+          id: 's_102', grNo: '102', name: 'Diya Shah', std: '12th', mobile: '9825012345', desk: 'Evening',
+          inst1: 5000, inst2: 5000, inst3: 5000, inst4: 5000,
+          paid1: 5000, paid2: 5000, paid3: 5000, paid4: 5000,
+          payments: [
+            { inst: 1, amount: 5000, mode: 'Bank', date: todayISO() },
+            { inst: 2, amount: 5000, mode: 'Bank', date: todayISO() },
+            { inst: 3, amount: 5000, mode: 'Cash', date: todayISO() },
+            { inst: 4, amount: 5000, mode: 'Cash', date: todayISO() }
+          ],
+          isLeft: false
+        },
+        {
+          id: 's_103', grNo: '103', name: 'Rohan Mehta', std: '10th', mobile: '9712345678', desk: 'Morning',
+          inst1: 3500, inst2: 3500, inst3: 3500, inst4: 3500,
+          paid1: 3500, paid2: 0, paid3: 0, paid4: 0,
+          payments: [
+            { inst: 1, amount: 3500, mode: 'Cash', date: todayISO() }
+          ],
+          isLeft: false
+        }
+      ];
+    }
+
+    function getDefaultUsers() {
+      return [
+        {
+          id: 'u_9876500000', name: "Neha Ma'am", mobile: '9876500000', role: 'ATTENDANCE',
+          password: '1234', canApprove: false, approved: false, createdAt: todayISO()
+        }
+      ];
+    }
+
     function loadLocal() {
       try {
-        students = JSON.parse(localStorage.getItem(LS_STUDENTS) || '[]');
-        expenses = JSON.parse(localStorage.getItem(LS_EXPENSES) || '[]');
-        attendanceByDate = JSON.parse(localStorage.getItem(LS_ATTENDANCE) || '{}');
-        appUsers = JSON.parse(localStorage.getItem(LS_USERS) || '[]');
+        const savedStudents = JSON.parse(localStorage.getItem(LS_STUDENTS) || 'null');
+        students = Array.isArray(savedStudents) && savedStudents.length > 0 ? savedStudents : getDefaultStudents();
+
+        const savedExp = JSON.parse(localStorage.getItem(LS_EXPENSES) || 'null');
+        expenses = Array.isArray(savedExp) ? savedExp : [];
+
+        attendanceByDate = JSON.parse(localStorage.getItem(LS_ATTENDANCE) || '{}') || {};
+
+        const savedUsers = JSON.parse(localStorage.getItem(LS_USERS) || 'null');
+        appUsers = Array.isArray(savedUsers) && savedUsers.length > 0 ? savedUsers : getDefaultUsers();
+
         const savedPwds = JSON.parse(localStorage.getItem(LS_PASSWORDS) || 'null');
         if (savedPwds && savedPwds.ADMIN) {
           USER_PASSWORDS = {
@@ -471,10 +726,12 @@
             FEES: String(savedPwds.FEES || '1234'),
             ATTENDANCE: String(savedPwds.ATTENDANCE || '1234')
           };
-          TOTALS_PASSWORD = USER_PASSWORDS.ADMIN;
         }
       } catch (e) {
-        students = []; expenses = []; attendanceByDate = {}; appUsers = [];
+        students = getDefaultStudents();
+        expenses = [];
+        attendanceByDate = {};
+        appUsers = getDefaultUsers();
       }
     }
 
@@ -484,14 +741,8 @@
         localStorage.setItem(LS_EXPENSES, JSON.stringify(expenses));
         localStorage.setItem(LS_ATTENDANCE, JSON.stringify(attendanceByDate));
         localStorage.setItem(LS_USERS, JSON.stringify(appUsers));
+        localStorage.setItem(LS_PASSWORDS, JSON.stringify(USER_PASSWORDS));
       } catch (e) {}
-    }
-
-    function setSyncStatus(isOnline, message) {
-      const dot = document.getElementById('syncDot');
-      const text = document.getElementById('syncStatusText');
-      if (dot) dot.className = isOnline ? 'inline-block w-2 h-2 rounded-full bg-emerald-500' : 'inline-block w-2 h-2 rounded-full bg-amber-400';
-      if (text) text.textContent = message || (isOnline ? 'Cloud Sync Live' : 'Local Sync Active');
     }
 
     let toastTimer = null;
@@ -508,6 +759,77 @@
       const total = (Number(s.inst1) || 0) + (Number(s.inst2) || 0) + (Number(s.inst3) || 0) + (Number(s.inst4) || 0);
       const paid = (Number(s.paid1) || 0) + (Number(s.paid2) || 0) + (Number(s.paid3) || 0) + (Number(s.paid4) || 0);
       return { total, paid, pending: Math.max(0, total - paid) };
+    }
+
+    // ===== STUDENT DETAIL MODAL =====
+    function populateStudentModal(s) {
+      if (!s) return;
+      activeStudentId = s.id;
+      const { total, paid, pending } = getStudentTotals(s);
+
+      document.getElementById('mStudentName').textContent = s.name || 'Student';
+      document.getElementById('mStudentGR').textContent = `GR: ${s.grNo || '-'}`;
+      document.getElementById('mStudentMeta').textContent = `Std: ${s.std || '-'} • Mobile: ${s.mobile || '-'}`;
+      document.getElementById('mTotalFee').textContent = formatINR(total);
+      document.getElementById('mPaidFee').textContent = formatINR(paid);
+      document.getElementById('mPendingFee').textContent = formatINR(pending);
+
+      const cleanMob = String(s.mobile || '').replace(/\D/g, '').slice(-10);
+      const msg = encodeURIComponent(`Namaste, aapke bacche ${s.name || ''} (Std: ${s.std || '-'}, GR: ${s.grNo || '-'}) ki ₹${pending.toLocaleString('en-IN')} tuition fees pending hai. Kripya jaldi jama karein. Dhanyawad!`);
+      const waBtn = document.getElementById('mSingleWhatsApp');
+      if (cleanMob.length >= 10) {
+        waBtn.href = `https://wa.me/91${cleanMob}?text=${msg}`;
+        waBtn.classList.remove('opacity-50', 'pointer-events-none');
+      } else {
+        waBtn.href = '#';
+        waBtn.classList.add('opacity-50', 'pointer-events-none');
+      }
+
+      const listEl = document.getElementById('mInstallmentsList');
+      listEl.innerHTML = [1, 2, 3, 4].map(i => {
+        const fee = Number(s['inst' + i]) || 0;
+        const paidAmt = Number(s['paid' + i]) || 0;
+        const isPaid = fee > 0 && paidAmt >= fee;
+        return `
+          <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl border ${isPaid ? 'bg-emerald-50 border-emerald-300' : 'bg-white border-slate-200'}">
+            <div>
+              <p class="text-sm font-bold text-slate-900">Installment ${i}</p>
+              <p class="text-xs text-slate-500 mt-0.5">Fee: ${formatINR(fee)} • Paid: ${formatINR(paidAmt)}</p>
+            </div>
+            <button type="button" data-toggle-inst="${i}" class="px-3.5 py-2 text-xs font-bold rounded-xl transition active:scale-95 ${isPaid ? 'bg-slate-200 hover:bg-slate-300 text-slate-800' : 'bg-emerald-600 hover:bg-emerald-700 text-white'}">
+              ${isPaid ? 'Mark Unpaid' : 'Mark Paid'}
+            </button>
+          </div>`;
+      }).join('');
+
+      listEl.querySelectorAll('[data-toggle-inst]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.toggleInst);
+          const fee = Number(s['inst' + i]) || 0;
+          const paidAmt = Number(s['paid' + i]) || 0;
+          if (fee === 0 && paidAmt === 0) {
+            showToast(`Installment ${i} ki fee ₹0 hai`);
+            return;
+          }
+          const markingPaid = !(fee > 0 && paidAmt >= fee);
+          s['paid' + i] = markingPaid ? fee : 0;
+
+          if (!Array.isArray(s.payments)) s.payments = [];
+          if (markingPaid) {
+            s.payments = s.payments.filter(p => p.inst !== i);
+            s.payments.push({ inst: i, amount: fee, mode: 'Cash', date: todayISO() });
+          } else {
+            s.payments = s.payments.filter(p => p.inst !== i);
+          }
+
+          persistLocal();
+          populateStudentModal(s);
+          renderAll();
+          showToast(markingPaid ? `Installment ${i} Marked Paid ✓` : `Installment ${i} Marked Unpaid`);
+        });
+      });
+
+      openModal('studentModal');
     }
 
     function updateMainStdDropdown() {
@@ -597,15 +919,21 @@
 
       if (visEl) visEl.textContent = filtered.length;
       if (filtered.length === 0) {
-        container.innerHTML = `<div class="bg-white rounded-2xl p-10 text-center border border-slate-200"><p class="text-sm text-slate-500 font-medium">No students found. Click "+ Add Student" to add one.</p></div>`;
+        container.innerHTML = `<div class="bg-white rounded-2xl p-10 text-center border border-slate-200"><p class="text-sm text-slate-500 font-medium">No students found. Click "+ Add Student" or import Excel.</p></div>`;
         return;
       }
       container.innerHTML = filtered.map(s => {
         const { total, paid, pending } = getStudentTotals(s);
-        return `<div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        const badge = pending === 0 && total > 0
+          ? `<span class="px-2 py-0.5 text-[10px] font-bold rounded-md bg-emerald-100 text-emerald-700">PAID</span>`
+          : `<span class="px-2 py-0.5 text-[10px] font-bold rounded-md bg-rose-100 text-rose-700">PENDING</span>`;
+        return `<div data-open-student="${s.id}" class="bg-white hover:bg-indigo-50/40 rounded-2xl p-4 border border-slate-200 hover:border-indigo-300 shadow-sm flex flex-wrap items-center justify-between gap-3 cursor-pointer transition active:scale-[0.99]">
           <div class="min-w-0">
-            <h3 class="text-sm sm:text-base font-bold text-slate-900 truncate">${s.name || 'Student'}</h3>
-            <p class="text-xs text-slate-500">GR: ${s.grNo || '-'} • Std: ${s.std || '-'} • ${s.mobile || '-'}</p>
+            <div class="flex items-center gap-2">
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 truncate">${s.name || 'Student'}</h3>
+              ${badge}
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">GR: ${s.grNo || '-'} • Std: ${s.std || '-'} • ${s.mobile || '-'}${s.desk ? ' • ' + s.desk : ''}</p>
           </div>
           <div class="text-right">
             <p class="text-xs text-slate-500">Paid: <strong class="text-emerald-600">${formatINR(paid)}</strong> / ${formatINR(total)}</p>
@@ -613,6 +941,13 @@
           </div>
         </div>`;
       }).join('');
+
+      container.querySelectorAll('[data-open-student]').forEach(card => {
+        card.addEventListener('click', () => {
+          const stu = students.find(x => x.id === card.dataset.openStudent);
+          if (stu) populateStudentModal(stu);
+        });
+      });
     }
 
     function updateAttStdDropdown() {
@@ -624,14 +959,11 @@
       if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
     }
 
-    async function setAttendanceStatus(dateKey, stuId, status) {
+    function setAttendanceStatus(dateKey, stuId, status) {
       if (!attendanceByDate[dateKey]) attendanceByDate[dateKey] = {};
       attendanceByDate[dateKey][stuId] = status;
       persistLocal();
       renderAttendanceList();
-      if (isCloudReady && db) {
-        try { await db.collection('attendance').doc(dateKey).set({ [stuId]: status }, { merge: true }); } catch (e) {}
-      }
     }
 
     function renderAttendanceList() {
@@ -668,51 +1000,6 @@
       container.querySelectorAll('[data-att-a]').forEach(btn => btn.addEventListener('click', () => setAttendanceStatus(dateKey, btn.dataset.attA, 'A')));
     }
 
-    async function initFirebase() {
-      loadLocal();
-      if (typeof firebase === 'undefined') { setSyncStatus(false, 'Local Sync Active'); renderAll(); return; }
-      try {
-        if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
-        db = firebase.firestore();
-        isCloudReady = true;
-        setSyncStatus(true, 'Cloud Sync Live');
-
-        db.collection('students').onSnapshot((snap) => {
-          const list = []; snap.forEach((doc) => list.push({ id: doc.id, ...doc.data() }));
-          students = list; persistLocal(); renderAll();
-        }, () => setSyncStatus(false, 'Local Fallback'));
-
-        db.collection('expenses').onSnapshot((snap) => {
-          const list = []; snap.forEach((doc) => list.push({ id: doc.id, ...doc.data() }));
-          list.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-          expenses = list; persistLocal(); renderDashboard();
-        });
-
-        db.collection('attendance').onSnapshot((snap) => {
-          const map = {}; snap.forEach((doc) => { map[doc.id] = doc.data() || {}; });
-          attendanceByDate = map; persistLocal();
-          if (!document.getElementById('attendanceModal').classList.contains('hidden')) renderAttendanceList();
-        });
-
-        db.collection('settings').doc('passwords').onSnapshot((doc) => {
-          if (doc.exists && doc.data()?.ADMIN) {
-            const d = doc.data();
-            USER_PASSWORDS = { ADMIN: String(d.ADMIN), FEES: String(d.FEES || '1234'), ATTENDANCE: String(d.ATTENDANCE || '1234') };
-            TOTALS_PASSWORD = USER_PASSWORDS.ADMIN;
-            try { localStorage.setItem(LS_PASSWORDS, JSON.stringify(USER_PASSWORDS)); } catch (e) {}
-          }
-        });
-
-        db.collection('users').onSnapshot((snap) => {
-          const list = []; snap.forEach((doc) => list.push({ id: doc.id, ...doc.data() }));
-          appUsers = list; persistLocal();
-          if (!document.getElementById('settingsModal').classList.contains('hidden')) renderUsersList();
-        });
-      } catch (err) {
-        setSyncStatus(false, 'Local Sync Active'); renderAll();
-      }
-    }
-
     function applyRoleUI(role, userObj = null) {
       currentRole = role; currentUserObj = userObj;
       const canApprove = role === 'ADMIN' || !!(userObj && userObj.canApprove);
@@ -740,24 +1027,6 @@
         totalsUnlocked = false;
         document.getElementById('attDateInput').value = document.getElementById('attDateInput').value || todayISO();
         updateAttStdDropdown(); renderAttendanceList(); openModal('attendanceModal');
-      }
-    }
-
-    async function saveUserRecord(u) {
-      const idx = appUsers.findIndex(x => x.id === u.id);
-      if (idx >= 0) appUsers[idx] = { ...appUsers[idx], ...u };
-      else appUsers.push(u);
-      persistLocal(); renderUsersList();
-      if (isCloudReady && db) {
-        try { await db.collection('users').doc(u.id).set(u, { merge: true }); } catch (e) {}
-      }
-    }
-
-    async function removeUserRecord(id) {
-      appUsers = appUsers.filter(x => x.id !== id);
-      persistLocal(); renderUsersList();
-      if (isCloudReady && db) {
-        try { await db.collection('users').doc(id).delete(); } catch (e) {}
       }
     }
 
@@ -803,41 +1072,136 @@
       container.querySelectorAll('[data-toggle-user-approved]').forEach(btn => btn.addEventListener('click', () => {
         const u = appUsers.find(x => x.id === btn.dataset.toggleUserApproved);
         if (!u) return;
-        saveUserRecord({ ...u, approved: !u.approved });
-        showToast(!u.approved ? `${u.name} Approved ✓` : `${u.name} Blocked`);
+        u.approved = !u.approved;
+        persistLocal(); renderUsersList();
+        showToast(u.approved ? `${u.name} Approved ✓` : `${u.name} Blocked`);
       }));
       container.querySelectorAll('[data-toggle-approve-perm]').forEach(chk => chk.addEventListener('change', (e) => {
         const u = appUsers.find(x => x.id === chk.dataset.toggleApprovePerm);
         if (!u) return;
-        saveUserRecord({ ...u, canApprove: e.target.checked });
+        u.canApprove = e.target.checked;
+        persistLocal();
         showToast(`Approval permission ${e.target.checked ? 'given' : 'removed'} for ${u.name}`);
       }));
       container.querySelectorAll('[data-del-user]').forEach(btn => btn.addEventListener('click', () => {
-        removeUserRecord(btn.dataset.delUser);
+        appUsers = appUsers.filter(x => x.id !== btn.dataset.delUser);
+        persistLocal(); renderUsersList();
         showToast('User deleted');
       }));
     }
 
-    // ===== BUTTON EVENT LISTENERS (CHANGE 1) =====
+    // ===== FEES & ATTENDANCE EXCEL HELPERS =====
+    function exportFeesExcel() {
+      if (students.length === 0) { showToast('Export karne ke liye koi student nahi hai'); return; }
+      if (typeof XLSX === 'undefined') { showToast('Excel library not loaded'); return; }
+      const rows = students.map(s => {
+        const t = getStudentTotals(s);
+        return {
+          'GR No': s.grNo || '', 'Name': s.name || '', 'Std': s.std || '', 'Mobile': s.mobile || '', 'Desk': s.desk || '',
+          '1st Inst': Number(s.inst1) || 0, '2nd Inst': Number(s.inst2) || 0, '3rd Inst': Number(s.inst3) || 0, '4th Inst': Number(s.inst4) || 0,
+          'Paid 1': Number(s.paid1) || 0, 'Paid 2': Number(s.paid2) || 0, 'Paid 3': Number(s.paid3) || 0, 'Paid 4': Number(s.paid4) || 0,
+          'Total Fee': t.total, 'Total Paid': t.paid, 'Pending': t.pending
+        };
+      });
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Fees');
+      XLSX.writeFile(wb, 'Athenas_Fees_Report.xlsx');
+      showToast('Fees Excel download ho gayi ✓');
+    }
+
+    function downloadFeesSample() {
+      if (typeof XLSX === 'undefined') { showToast('Excel library not loaded'); return; }
+      const sample = [
+        { 'GR No': '101', 'Name': 'Sample Student', 'Std': '10th', 'Mobile': '9876543210', 'Desk': 'Morning', '1st Inst': 4000, '2nd Inst': 4000, '3rd Inst': 4000, '4th Inst': 4000, 'Paid 1': 4000, 'Paid 2': 0, 'Paid 3': 0, 'Paid 4': 0 }
+      ];
+      const ws = XLSX.utils.json_to_sheet(sample);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Sample_Fees');
+      XLSX.writeFile(wb, 'Sample_Fees_Import.xlsx');
+      showToast('Fees Sample Excel download ho gayi ✓');
+    }
+
+    function downloadAttSample() {
+      if (typeof XLSX === 'undefined') { showToast('Excel library not loaded'); return; }
+      const today = todayISO();
+      const sample = [{ 'GR No': '101', 'Name': 'Sample Student', 'Std': '10th', [today]: 'P' }];
+      const ws = XLSX.utils.json_to_sheet(sample);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Sample_Attendance');
+      XLSX.writeFile(wb, 'Sample_Attendance_Import.xlsx');
+      showToast('Attendance Sample Excel download ho gayi ✓');
+    }
+
+    function getDatesInRange(fromStr, toStr) {
+      const dates = [];
+      const cur = new Date(fromStr + 'T00:00:00');
+      const end = new Date(toStr + 'T00:00:00');
+      while (cur <= end) {
+        dates.push(cur.toISOString().split('T')[0]);
+        cur.setDate(cur.getDate() + 1);
+      }
+      return dates;
+    }
+
+    // ===== BUTTON EVENT LISTENERS =====
     document.getElementById('searchInput')?.addEventListener('input', renderAll);
     document.getElementById('filterStd')?.addEventListener('change', renderAll);
     document.getElementById('filterStatus')?.addEventListener('change', renderAll);
 
-    // Add Student
+    // Add Student Modal
     document.getElementById('btnAddStudent')?.addEventListener('click', () => {
-      const name = prompt('Student ka naam likhein:');
-      if (!name) return;
-      const grNo = prompt('GR No likhein:') || String(students.length + 101);
-      const std = prompt('Standard (jaise 10th) likhein:') || '10th';
-      const mobile = prompt('Mobile No likhein:') || '';
-      const total = Number(prompt('Total Fee (₹) likhein:') || 0);
+      document.getElementById('addStudentForm').reset();
+      document.getElementById('addStuGR').value = String(students.length + 101);
+      openModal('addStudentModal');
+    });
+    document.getElementById('btnCloseAddStudent')?.addEventListener('click', () => closeModal('addStudentModal'));
+    document.getElementById('btnCancelAddStudent')?.addEventListener('click', () => closeModal('addStudentModal'));
+    document.getElementById('addStudentForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('addStuName').value.trim();
+      const grNo = document.getElementById('addStuGR').value.trim() || String(students.length + 101);
+      const std = document.getElementById('addStuStd').value.trim();
+      const mobile = document.getElementById('addStuMobile').value.trim();
+      const desk = document.getElementById('addStuDesk').value.trim();
+      const total = Number(document.getElementById('addStuFee').value) || 0;
+      const each = Math.floor(total / 4);
+      const rem = total - (each * 4);
       const newStu = {
-        id: 's_' + Date.now(), name: name.trim(), grNo: grNo.trim(), std: std.trim(), mobile: mobile.trim(),
-        inst1: total, inst2: 0, inst3: 0, inst4: 0, paid1: 0, paid2: 0, paid3: 0, paid4: 0, payments: [], isLeft: false
+        id: 's_' + Date.now(), name, grNo, std, mobile, desk,
+        inst1: each + rem, inst2: each, inst3: each, inst4: each,
+        paid1: 0, paid2: 0, paid3: 0, paid4: 0, payments: [], isLeft: false
       };
-      students.push(newStu); persistLocal(); renderAll();
-      if (isCloudReady && db) db.collection('students').doc(newStu.id).set(newStu).catch(console.error);
-      showToast(`${newStu.name} add ho gaya ✓`);
+      students.push(newStu);
+      persistLocal(); renderAll();
+      closeModal('addStudentModal');
+      showToast(`${name} add ho gaya ✓`);
+    });
+
+    // Student Modal & Confirm Delete
+    document.getElementById('btnCloseStudentModal')?.addEventListener('click', () => {
+      activeStudentId = null; closeModal('studentModal');
+    });
+    document.getElementById('studentModal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'studentModal') { activeStudentId = null; closeModal('studentModal'); }
+    });
+    document.getElementById('btnDeleteStudent')?.addEventListener('click', () => {
+      if (!activeStudentId) return;
+      const stu = students.find(x => x.id === activeStudentId);
+      if (!stu) return;
+      document.getElementById('confirmDeleteText').textContent = `Are you sure you want to delete ${stu.name}?`;
+      openModal('confirmDeleteModal');
+    });
+    document.getElementById('btnCancelDelete')?.addEventListener('click', () => closeModal('confirmDeleteModal'));
+    document.getElementById('btnConfirmDelete')?.addEventListener('click', () => {
+      if (!activeStudentId) return;
+      students = students.filter(x => x.id !== activeStudentId);
+      persistLocal();
+      activeStudentId = null;
+      closeModal('confirmDeleteModal');
+      closeModal('studentModal');
+      renderAll();
+      showToast('Student deleted');
     });
 
     // Attendance Desk
@@ -848,34 +1212,186 @@
     document.getElementById('btnCloseAttendanceModal')?.addEventListener('click', () => closeModal('attendanceModal'));
     document.getElementById('attDateInput')?.addEventListener('change', renderAttendanceList);
     document.getElementById('attStdFilter')?.addEventListener('change', renderAttendanceList);
-    document.getElementById('btnAttMarkAllPresent')?.addEventListener('click', async () => {
+    document.getElementById('btnAttMarkAllPresent')?.addEventListener('click', () => {
       const dateKey = document.getElementById('attDateInput').value || todayISO();
       const stdFilter = document.getElementById('attStdFilter').value || 'ALL';
-      const updates = {};
       if (!attendanceByDate[dateKey]) attendanceByDate[dateKey] = {};
       students.filter(s => !s.isLeft && (stdFilter === 'ALL' || s.std === stdFilter)).forEach(s => {
         attendanceByDate[dateKey][s.id] = 'P';
-        updates[s.id] = 'P';
       });
       persistLocal(); renderAttendanceList();
-      if (isCloudReady && db && Object.keys(updates).length > 0) {
-        try { await db.collection('attendance').doc(dateKey).set(updates, { merge: true }); } catch (e) {}
-      }
       showToast('All marked Present ✓');
     });
 
-    // Import / Export (Excel Export)
-    document.getElementById('btnOpenImpExpHub')?.addEventListener('click', () => {
-      if (students.length === 0) { showToast('Export karne ke liye koi student nahi hai'); return; }
-      const rows = students.map(s => {
-        const t = getStudentTotals(s);
-        return { GR_No: s.grNo, Name: s.name, Std: s.std, Mobile: s.mobile, Total_Fee: t.total, Paid: t.paid, Pending: t.pending };
+    // Unified Import / Export Hub
+    document.getElementById('btnOpenImpExpHub')?.addEventListener('click', () => openModal('impExpHubModal'));
+    document.getElementById('btnCloseImpExpHub')?.addEventListener('click', () => closeModal('impExpHubModal'));
+
+    document.getElementById('hubBtnFeesExport')?.addEventListener('click', () => { closeModal('impExpHubModal'); exportFeesExcel(); });
+    document.getElementById('hubBtnFeesSample')?.addEventListener('click', downloadFeesSample);
+    document.getElementById('btnDownloadSample')?.addEventListener('click', downloadFeesSample);
+    document.getElementById('hubBtnFeesImport')?.addEventListener('click', () => {
+      closeModal('impExpHubModal');
+      parsedImportRows = [];
+      document.getElementById('excelFileInput').value = '';
+      document.getElementById('importFileName').textContent = 'No file selected';
+      document.getElementById('importPreviewBox').classList.add('hidden');
+      document.getElementById('btnConfirmImport').disabled = true;
+      openModal('importModal');
+    });
+    document.getElementById('btnCloseImportModal')?.addEventListener('click', () => closeModal('importModal'));
+
+    document.getElementById('excelFileInput')?.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file || typeof XLSX === 'undefined') return;
+      document.getElementById('importFileName').textContent = file.name;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const wb = XLSX.read(ev.target.result, { type: 'array' });
+          const sheet = wb.Sheets[wb.SheetNames[0]];
+          parsedImportRows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+          const box = document.getElementById('importPreviewBox');
+          box.textContent = `${parsedImportRows.length} student row(s) ready to import.`;
+          box.classList.remove('hidden');
+          document.getElementById('btnConfirmImport').disabled = parsedImportRows.length === 0;
+        } catch (err) {
+          showToast('Invalid Excel/CSV file');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    });
+
+    document.getElementById('btnConfirmImport')?.addEventListener('click', () => {
+      if (parsedImportRows.length === 0) return;
+      const replaceAll = document.getElementById('chkReplaceAllImport').checked;
+      if (replaceAll) students = [];
+      let added = 0, updated = 0;
+      for (const r of parsedImportRows) {
+        const pick = (keys) => {
+          for (const k of keys) {
+            const match = Object.keys(r).find(rk => rk.trim().toLowerCase() === k.toLowerCase());
+            if (match !== undefined && r[match] !== '') return r[match];
+          }
+          return '';
+        };
+        const grNo = String(pick(['GR No', 'GR', 'grNo', 'GR_No'])).trim();
+        const name = String(pick(['Name', 'Student Name', 'name'])).trim();
+        if (!name && !grNo) continue;
+        const std = String(pick(['Std', 'Standard', 'Class', 'std'])).trim();
+        const mobile = String(pick(['Mobile', 'Mobile No', 'Phone', 'mobile'])).trim();
+        const desk = String(pick(['Desk', 'Batch', 'desk'])).trim();
+        const inst1 = Number(pick(['1st Inst', 'Inst1', 'inst1', 'Total Fee', 'Total_Fee']) || 0);
+        const inst2 = Number(pick(['2nd Inst', 'Inst2', 'inst2']) || 0);
+        const inst3 = Number(pick(['3rd Inst', 'Inst3', 'inst3']) || 0);
+        const inst4 = Number(pick(['4th Inst', 'Inst4', 'inst4']) || 0);
+        const paid1 = Number(pick(['Paid 1', 'Paid1', 'paid1', 'Paid']) || 0);
+        const paid2 = Number(pick(['Paid 2', 'Paid2', 'paid2']) || 0);
+        const paid3 = Number(pick(['Paid 3', 'Paid3', 'paid3']) || 0);
+        const paid4 = Number(pick(['Paid 4', 'Paid4', 'paid4']) || 0);
+
+        const existing = grNo ? students.find(s => String(s.grNo).trim() === grNo) : null;
+        if (existing) {
+          Object.assign(existing, {
+            name: name || existing.name, std: std || existing.std, mobile: mobile || existing.mobile, desk: desk || existing.desk,
+            inst1, inst2, inst3, inst4, paid1, paid2, paid3, paid4
+          });
+          updated++;
+        } else {
+          students.push({
+            id: 's_' + (grNo ? grNo.replace(/\W/g, '') : Date.now() + '_' + added),
+            grNo: grNo || String(students.length + 101),
+            name: name || 'Student', std, mobile, desk,
+            inst1, inst2, inst3, inst4, paid1, paid2, paid3, paid4,
+            payments: [], isLeft: false
+          });
+          added++;
+        }
+      }
+      persistLocal(); renderAll(); closeModal('importModal');
+      showToast(`Imported: ${added} added, ${updated} updated ✓`);
+    });
+
+    // Attendance Import / Export / Sample
+    document.getElementById('hubBtnAttSample')?.addEventListener('click', downloadAttSample);
+    document.getElementById('hubBtnAttExport')?.addEventListener('click', () => {
+      closeModal('impExpHubModal');
+      const today = todayISO();
+      document.getElementById('attExpFromDate').value = today.slice(0, 8) + '01';
+      document.getElementById('attExpToDate').value = today;
+      openModal('attExportModal');
+    });
+    document.getElementById('btnCancelAttExport')?.addEventListener('click', () => closeModal('attExportModal'));
+
+    document.getElementById('attExportForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (typeof XLSX === 'undefined') { showToast('Excel library not loaded'); return; }
+      const fromD = document.getElementById('attExpFromDate').value;
+      const toD = document.getElementById('attExpToDate').value;
+      const filter = document.getElementById('attExpStatusFilter').value;
+      if (!fromD || !toD || fromD > toD) { showToast('Sahi date range select karein'); return; }
+      const dates = getDatesInRange(fromD, toD);
+      const rows = students.filter(s => !s.isLeft).map(s => {
+        const row = { 'GR No': s.grNo || '', 'Name': s.name || '', 'Std': s.std || '' };
+        let pCnt = 0, aCnt = 0;
+        dates.forEach(d => {
+          const val = (attendanceByDate[d] || {})[s.id] || '';
+          if (val === 'P') pCnt++;
+          if (val === 'A') aCnt++;
+          row[d] = (filter === 'ALL' || filter === val) ? val : '';
+        });
+        row['Total P'] = pCnt;
+        row['Total A'] = aCnt;
+        return row;
       });
       const ws = XLSX.utils.json_to_sheet(rows);
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Students');
-      XLSX.writeFile(wb, 'Athenas_Fees_Report.xlsx');
-      showToast('Excel download ho gayi ✓');
+      XLSX.utils.book_append_sheet(wb, ws, 'Attendance');
+      XLSX.writeFile(wb, `Athenas_Attendance_${fromD}_to_${toD}.xlsx`);
+      closeModal('attExportModal');
+      showToast('Attendance Excel download ho gayi ✓');
+    });
+
+    document.getElementById('hubBtnAttImport')?.addEventListener('click', () => {
+      closeModal('impExpHubModal');
+      document.getElementById('attImportInput').value = '';
+      document.getElementById('attImportInput').click();
+    });
+
+    document.getElementById('attImportInput')?.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file || typeof XLSX === 'undefined') return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const wb = XLSX.read(ev.target.result, { type: 'array' });
+          const sheet = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+          let count = 0;
+          rows.forEach(r => {
+            const grKey = Object.keys(r).find(k => k.trim().toLowerCase().replace(/[^a-z]/g, '') === 'grno' || k.trim().toLowerCase() === 'gr');
+            const grVal = grKey ? String(r[grKey]).trim() : '';
+            const stu = students.find(s => String(s.grNo).trim() === grVal);
+            if (!stu) return;
+            Object.keys(r).forEach(k => {
+              if (/^\d{4}-\d{2}-\d{2}$/.test(k.trim())) {
+                const st = String(r[k]).trim().toUpperCase();
+                if (st === 'P' || st === 'A') {
+                  if (!attendanceByDate[k]) attendanceByDate[k] = {};
+                  attendanceByDate[k][stu.id] = st;
+                  count++;
+                }
+              }
+            });
+          });
+          persistLocal();
+          if (!document.getElementById('attendanceModal').classList.contains('hidden')) renderAttendanceList();
+          showToast(`${count} attendance entries imported ✓`);
+        } catch (err) {
+          showToast('Attendance Excel read error');
+        }
+      };
+      reader.readAsArrayBuffer(file);
     });
 
     // Account Dep Desk
@@ -886,17 +1402,14 @@
     document.getElementById('btnLockAccountDep')?.addEventListener('click', () => {
       totalsUnlocked = false; renderDashboard(); closeModal('accountDepModal'); showToast('Account Dep Locked');
     });
-    document.getElementById('expenseForm')?.addEventListener('submit', async (e) => {
+    document.getElementById('expenseForm')?.addEventListener('submit', (e) => {
       e.preventDefault();
       const title = document.getElementById('expTitleInput').value.trim();
       const amount = Number(document.getElementById('expAmountInput').value);
       const mode = document.getElementById('expModeInput').value;
       if (!title || !amount) return;
-      const exp = { id: 'e_' + Date.now(), title, amount, mode, date: todayISO() };
-      expenses.unshift(exp); persistLocal(); renderDashboard();
-      if (isCloudReady && db) {
-        try { await db.collection('expenses').doc(exp.id).set(exp); } catch (err) {}
-      }
+      expenses.unshift({ id: 'e_' + Date.now(), title, amount, mode, date: todayISO() });
+      persistLocal(); renderDashboard();
       e.target.reset(); showToast('Expense save ho gaya ✓');
     });
 
@@ -913,7 +1426,7 @@
     document.getElementById('btnCloseSettingsModal')?.addEventListener('click', () => closeModal('settingsModal'));
     document.getElementById('btnCancelSettings')?.addEventListener('click', () => closeModal('settingsModal'));
 
-    document.getElementById('settingsPasswordForm')?.addEventListener('submit', async (e) => {
+    document.getElementById('settingsPasswordForm')?.addEventListener('submit', (e) => {
       e.preventDefault();
       const newPwds = {
         ADMIN: document.getElementById('setAdminPwd').value.trim(),
@@ -921,15 +1434,12 @@
         ATTENDANCE: document.getElementById('setAttPwd').value.trim()
       };
       if (!newPwds.ADMIN || !newPwds.FEES || !newPwds.ATTENDANCE) { showToast('Fill all passwords'); return; }
-      USER_PASSWORDS = newPwds; TOTALS_PASSWORD = newPwds.ADMIN;
-      try { localStorage.setItem(LS_PASSWORDS, JSON.stringify(USER_PASSWORDS)); } catch (err) {}
-      if (isCloudReady && db) {
-        try { await db.collection('settings').doc('passwords').set(newPwds, { merge: true }); } catch (err) {}
-      }
+      USER_PASSWORDS = newPwds;
+      persistLocal();
       showToast('Passwords saved ✓');
     });
 
-    document.getElementById('addUserForm')?.addEventListener('submit', async (e) => {
+    document.getElementById('addUserForm')?.addEventListener('submit', (e) => {
       e.preventDefault();
       const name = document.getElementById('newUserName').value.trim();
       const mobile = document.getElementById('newUserMobile').value.replace(/\D/g, '');
@@ -937,14 +1447,19 @@
       const password = document.getElementById('newUserPwd').value.trim();
       const canApprove = document.getElementById('newUserCanApprove').checked;
       if (!name || !mobile || !password) { showToast('Fill all user details'); return; }
-      await saveUserRecord({ id: 'u_' + mobile, name, mobile, role, password, canApprove, approved: true, createdAt: todayISO() });
+      const existing = appUsers.find(x => x.id === 'u_' + mobile);
+      const u = { id: 'u_' + mobile, name, mobile, role, password, canApprove, approved: true, createdAt: todayISO() };
+      if (existing) Object.assign(existing, u); else appUsers.push(u);
+      persistLocal(); renderUsersList();
       e.target.reset(); showToast(`${name} added & approved ✓`);
     });
 
     // Logout
     const performLogout = () => {
-      currentRole = null; totalsUnlocked = false;
-      closeModal('attendanceModal'); closeModal('accountDepModal'); closeModal('settingsModal');
+      currentRole = null; totalsUnlocked = false; activeStudentId = null;
+      closeModal('studentModal'); closeModal('addStudentModal'); closeModal('confirmDeleteModal');
+      closeModal('attendanceModal'); closeModal('accountDepModal');
+      closeModal('settingsModal'); closeModal('impExpHubModal'); closeModal('importModal'); closeModal('attExportModal');
       document.getElementById('loginPasswordInput').value = '';
       document.getElementById('loginErrorMsg').classList.add('hidden');
       openModal('loginModal');
@@ -964,14 +1479,17 @@
       document.getElementById('requestAccessForm').classList.add('hidden');
       document.getElementById('loginForm').classList.remove('hidden');
     });
-    document.getElementById('requestAccessForm')?.addEventListener('submit', async (e) => {
+    document.getElementById('requestAccessForm')?.addEventListener('submit', (e) => {
       e.preventDefault();
       const name = document.getElementById('reqNameInput').value.trim();
       const mobile = document.getElementById('reqMobileInput').value.replace(/\D/g, '');
       const role = document.getElementById('reqRoleSelect').value;
       const password = document.getElementById('reqPasswordInput').value.trim();
       if (!name || !mobile || !password) { showToast('Fill all details'); return; }
-      await saveUserRecord({ id: 'u_' + mobile, name, mobile, role, password, canApprove: false, approved: false, createdAt: todayISO() });
+      const existing = appUsers.find(x => x.id === 'u_' + mobile);
+      const u = { id: 'u_' + mobile, name, mobile, role, password, canApprove: false, approved: false, createdAt: todayISO() };
+      if (existing) Object.assign(existing, u); else appUsers.push(u);
+      persistLocal();
       e.target.reset();
       document.getElementById('requestAccessForm').classList.add('hidden');
       document.getElementById('loginForm').classList.remove('hidden');
@@ -1002,7 +1520,9 @@
       }
     });
 
-    initFirebase();
+    // Boot
+    loadLocal();
+    renderAll();
   </script>
 </body>
 </html>

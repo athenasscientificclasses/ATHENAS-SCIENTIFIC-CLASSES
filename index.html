@@ -38,6 +38,20 @@
     .animate-modal {
       animation: fadeInUp 0.2s ease-out forwards;
     }
+    @media print {
+      body * { visibility: hidden !important; }
+      #receiptPrintArea, #receiptPrintArea * { visibility: visible !important; }
+      #receiptPrintArea {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        background: #ffffff !important;
+        padding: 20px !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen pb-24">
@@ -216,26 +230,6 @@
 
       <!-- Body -->
       <div class="p-5 space-y-4 overflow-y-auto flex-1">
-        <div class="grid grid-cols-3 gap-2.5 text-center">
-          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
-            <p class="text-[11px] font-bold text-slate-500 uppercase">Total Fee</p>
-            <p id="mTotalFee" class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">₹0</p>
-          </div>
-          <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
-            <p class="text-[11px] font-bold text-emerald-700 uppercase">Paid</p>
-            <p id="mPaidFee" class="text-base sm:text-lg font-extrabold text-emerald-700 mt-0.5">₹0</p>
-          </div>
-          <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200">
-            <p class="text-[11px] font-bold text-rose-700 uppercase">Pending</p>
-            <p id="mPendingFee" class="text-base sm:text-lg font-extrabold text-rose-600 mt-0.5">₹0</p>
-          </div>
-        </div>
-
-        <div class="space-y-2.5">
-          <h3 class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">Installments (Tap to Mark Paid)</h3>
-          <div id="mInstallmentsList" class="space-y-2"></div>
-        </div>
-
         <!-- Follow-up / Response / Reminder Section -->
         <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-3">
           <h3 class="text-xs font-extrabold text-indigo-900 uppercase tracking-wider">Follow-up / Kab Pay Karega?</h3>
@@ -266,6 +260,31 @@
             </a>
           </div>
         </div>
+
+        <div class="grid grid-cols-3 gap-2.5 text-center">
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+            <p class="text-[11px] font-bold text-slate-500 uppercase">Total Fee</p>
+            <p id="mTotalFee" class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">₹0</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
+            <p class="text-[11px] font-bold text-emerald-700 uppercase">Paid</p>
+            <p id="mPaidFee" class="text-base sm:text-lg font-extrabold text-emerald-700 mt-0.5">₹0</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200">
+            <p class="text-[11px] font-bold text-rose-700 uppercase">Pending</p>
+            <p id="mPendingFee" class="text-base sm:text-lg font-extrabold text-rose-600 mt-0.5">₹0</p>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">Installments (Auto-Adjusted)</h3>
+            <button id="btnSingleMarkPaid" type="button" class="px-3.5 py-1.5 text-xs font-bold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition active:scale-95">
+              Mark Paid
+            </button>
+          </div>
+          <div id="mInstallmentsList" class="space-y-2"></div>
+        </div>
       </div>
 
       <!-- Footer -->
@@ -278,9 +297,14 @@
             Mark Left
           </button>
         </div>
-        <button id="btnOpenEditStudent" type="button" class="px-4 py-2 text-xs font-bold rounded-xl bg-slate-900 hover:bg-slate-800 text-white transition">
-          Edit Student
-        </button>
+        <div class="flex items-center gap-2">
+          <button id="btnOpenReceipt" type="button" class="px-3.5 py-2 text-xs font-bold rounded-xl bg-[#06D6B0] hover:bg-[#05b897] text-slate-900 transition">
+            Receipt
+          </button>
+          <button id="btnOpenEditStudent" type="button" class="px-4 py-2 text-xs font-bold rounded-xl bg-slate-900 hover:bg-slate-800 text-white transition">
+            Edit Student
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -313,6 +337,12 @@
             </select>
           </div>
           <button type="button" id="btnAttMarkAllPresent" class="px-3.5 py-2 text-xs font-bold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white">All Present</button>
+          <button type="button" id="btnAttCopyWA" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl bg-slate-900 hover:bg-slate-800 text-white transition active:scale-95">
+            <span>Copy WA Report</span>
+          </button>
+          <button type="button" id="btnAttShareWA" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl bg-green-600 hover:bg-green-700 text-white transition active:scale-95">
+            <span>WhatsApp Share</span>
+          </button>
         </div>
         <input id="attImportInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
       </div>
@@ -401,6 +431,14 @@
           </div>
         </div>
 
+        <div class="p-4 rounded-2xl bg-violet-50/70 border border-violet-200 space-y-2.5">
+          <h4 class="text-xs font-extrabold text-violet-900 uppercase tracking-wider">Std-wise Fee Structure Desk</h4>
+          <p class="text-[11px] text-violet-700">Yahan Std + Board wise 1st–4th installment set karein — students mein auto-apply hoga</p>
+          <button type="button" id="hubBtnFeeStructure" class="w-full px-3 py-2.5 text-xs font-bold rounded-xl bg-[#342670] hover:bg-[#261b54] text-white transition active:scale-95">
+            Open Std-wise Fee Structure Desk
+          </button>
+        </div>
+
         <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-2.5">
           <h4 class="text-xs font-extrabold text-amber-900 uppercase tracking-wider">Attendance Excel (Matrix Format)</h4>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -408,6 +446,17 @@
             <button type="button" id="hubBtnAttExport" class="px-3 py-2.5 text-xs font-bold rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 transition active:scale-95">Export Excel</button>
             <button type="button" id="hubBtnAttSample" class="px-3 py-2.5 text-xs font-bold rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 transition active:scale-95">Sample Excel</button>
           </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-2.5">
+          <h4 class="text-xs font-extrabold text-emerald-900 uppercase tracking-wider">Receipt Desk &amp; Excel (with Date)</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button type="button" id="hubBtnRecFormat" class="px-3 py-2.5 text-xs font-bold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition active:scale-95">Open Receipt Desk</button>
+            <button type="button" id="hubBtnRecExport" class="px-3 py-2.5 text-xs font-bold rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 transition active:scale-95">Export Receipt Excel</button>
+            <button type="button" id="hubBtnRecImport" class="px-3 py-2.5 text-xs font-bold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white transition active:scale-95">Import Receipt Excel</button>
+            <button type="button" id="hubBtnRecSample" class="px-3 py-2.5 text-xs font-bold rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300 transition active:scale-95">Sample Excel</button>
+          </div>
+          <input id="receiptImportInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
         </div>
       </div>
     </div>
@@ -512,15 +561,41 @@
             <input name="mobile" required placeholder="10-digit number" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 outline-none focus:border-[#342670]" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Batch</label>
-            <input name="desk" placeholder="e.g. Morning" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 outline-none focus:border-[#342670]" />
+            <label class="block text-xs font-bold text-slate-700 mb-1">Board</label>
+            <select name="desk" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-slate-300 bg-white outline-none focus:border-[#342670]">
+              <option value="GSEB">GSEB</option>
+              <option value="CBSE">CBSE</option>
+              <option value="ICSE">ICSE</option>
+            </select>
           </div>
         </div>
+        <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-indigo-50 border border-indigo-200">
+          <span class="text-xs font-bold text-indigo-900 uppercase tracking-wide">Total Fees (1st–4th Inst)</span>
+          <span id="addTotalFeeDisplay" class="text-base font-extrabold text-[#342670]">₹12,000</span>
+        </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
-          <div><label class="block text-[11px] font-bold text-slate-600 mb-1">1st Inst (₹)</label><input name="inst1" type="number" min="0" value="3000" class="w-full px-2.5 py-2 text-sm rounded-xl border border-slate-300 outline-none focus:border-[#342670]" /></div>
-          <div><label class="block text-[11px] font-bold text-slate-600 mb-1">2nd Inst (₹)</label><input name="inst2" type="number" min="0" value="3000" class="w-full px-2.5 py-2 text-sm rounded-xl border border-slate-300 outline-none focus:border-[#342670]" /></div>
-          <div><label class="block text-[11px] font-bold text-slate-600 mb-1">3rd Inst (₹)</label><input name="inst3" type="number" min="0" value="3000" class="w-full px-2.5 py-2 text-sm rounded-xl border border-slate-300 outline-none focus:border-[#342670]" /></div>
-          <div><label class="block text-[11px] font-bold text-slate-600 mb-1">4th Inst (₹)</label><input name="inst4" type="number" min="0" value="3000" class="w-full px-2.5 py-2 text-sm rounded-xl border border-slate-300 outline-none focus:border-[#342670]" /></div>
+          <div><label class="flex items-center gap-1.5 mb-1.5 px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 cursor-pointer select-none"><input type="checkbox" name="skip1" class="w-3.5 h-3.5 accent-rose-600" /><span class="text-[10px] font-extrabold text-rose-700 uppercase">Not count</span></label><label class="block text-[11px] font-bold text-slate-600 mb-1">1st Inst (₹)</label><input name="inst1" type="number" min="0" value="3000" class="w-full px-2.5 py-2 text-sm rounded-xl border border-slate-300 outline-none focus:border-[#342670]" /></div>
+          <div><label class="flex items-center gap-1.5 mb-1.5 px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 cursor-pointer select-none"><input type="checkbox" name="skip2" class="w-3.5 h-3.5 accent-rose-600" /><span class="text-[10px] font-extrabold text-rose-700 uppercase">Not count</span></label><label class="block text-[11px] font-bold text-slate-600 mb-1">2nd Inst (₹)</label><input name="inst2" type="number" min="0" value="3000" class="w-full px-2.5 py-2 text-sm rounded-xl border border-slate-300 outline-none focus:border-[#342670]" /></div>
+          <div><label class="flex items-center gap-1.5 mb-1.5 px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 cursor-pointer select-none"><input type="checkbox" name="skip3" class="w-3.5 h-3.5 accent-rose-600" /><span class="text-[10px] font-extrabold text-rose-700 uppercase">Not count</span></label><label class="block text-[11px] font-bold text-slate-600 mb-1">3rd Inst (₹)</label><input name="inst3" type="number" min="0" value="3000" class="w-full px-2.5 py-2 text-sm rounded-xl border border-slate-300 outline-none focus:border-[#342670]" /></div>
+          <div><label class="flex items-center gap-1.5 mb-1.5 px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 cursor-pointer select-none"><input type="checkbox" name="skip4" class="w-3.5 h-3.5 accent-rose-600" /><span class="text-[10px] font-extrabold text-rose-700 uppercase">Not count</span></label><label class="block text-[11px] font-bold text-slate-600 mb-1">4th Inst (₹)</label><input name="inst4" type="number" min="0" value="3000" class="w-full px-2.5 py-2 text-sm rounded-xl border border-slate-300 outline-none focus:border-[#342670]" /></div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 pt-1 p-3 rounded-2xl bg-amber-50/70 border border-amber-200">
+          <div>
+            <label class="block text-[11px] font-bold text-amber-900 mb-1">Discount (₹)</label>
+            <input id="addDiscountAmt" name="discountAmount" type="number" min="0" step="any" value="0" placeholder="0"
+              class="w-full px-2.5 py-2 text-sm font-bold rounded-xl border border-amber-300 bg-white outline-none focus:border-amber-600" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-amber-900 mb-1">Discount (%)</label>
+            <input id="addDiscountPct" name="discountPercent" type="number" min="0" max="100" step="any" value="0" placeholder="0"
+              class="w-full px-2.5 py-2 text-sm font-bold rounded-xl border border-amber-300 bg-white outline-none focus:border-amber-600" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-sky-900 mb-1">Extra Amount (₹)</label>
+            <input id="addExtraAmt" name="extraAmount" type="number" min="0" step="any" value="0" placeholder="0"
+              class="w-full px-2.5 py-2 text-sm font-bold rounded-xl border border-sky-300 bg-white outline-none focus:border-sky-600" />
+          </div>
+          <p id="addDiscountNetHint" class="col-span-3 text-[11px] font-semibold text-amber-900">Net Fee: ₹12,000 (Discount last installment se minus hoga)</p>
         </div>
       </div>
       <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
@@ -543,9 +618,15 @@
         </button>
       </div>
       <div class="p-5 space-y-3">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Amount Received (₹)</label>
-          <input id="payAmountInput" type="number" min="1" required class="w-full px-3 py-2 text-sm font-bold rounded-xl border border-slate-300 outline-none focus:border-emerald-600" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Recipe No (Manual / Auto)</label>
+            <input id="payReceiptNoInput" type="text" required placeholder="e.g. 14" class="w-full px-3 py-2 text-sm font-bold rounded-xl border border-slate-300 outline-none focus:border-emerald-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Amount Received (₹)</label>
+            <input id="payAmountInput" type="number" min="1" placeholder="0" required class="w-full px-3 py-2 text-sm font-bold rounded-xl border border-slate-300 outline-none focus:border-emerald-600" />
+          </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -568,7 +649,212 @@
     </form>
   </div>
 
-  <!-- Toast Notification -->
+  <!-- MODAL: Fee Receipt (View, Print/PDF, WhatsApp) -->
+  <div id="receiptModal" class="hidden fixed inset-0 z-[82] flex items-center justify-center bg-slate-900/70 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+    <div class="animate-modal bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 bg-[#342670] text-white flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-extrabold">Fee Receipt</h3>
+          <p class="text-[11px] text-indigo-200">Print / PDF download ya WhatsApp share karein</p>
+        </div>
+        <button type="button" id="btnCloseReceiptModal" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div id="receiptPrintArea" class="p-5 space-y-4 overflow-y-auto flex-1 bg-white">
+        <div class="text-center border-b border-dashed border-slate-300 pb-3">
+          <h2 class="text-lg font-extrabold text-[#342670] tracking-tight">Athenas Scientific Classes</h2>
+          <p class="text-[11px] text-slate-500 font-medium">Learn Today. Lead Tomorrow. • Fee Receipt</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <div><span class="text-slate-500">GR No:</span> <strong id="rStudentGR" class="text-slate-900">-</strong></div>
+          <div class="text-right"><span class="text-slate-500">Date:</span> <strong id="rReceiptDate" class="text-slate-900">-</strong></div>
+          <div><span class="text-slate-500">Student:</span> <strong id="rStudentName" class="text-slate-900">-</strong></div>
+          <div class="text-right"><span class="text-slate-500">Std:</span> <strong id="rStudentStd" class="text-slate-900">-</strong></div>
+          <div><span class="text-slate-500">Mobile:</span> <strong id="rStudentMobile" class="text-slate-900">-</strong></div>
+          <div class="text-right"><span class="text-slate-500">Batch:</span> <strong id="rStudentDesk" class="text-slate-900">-</strong></div>
+          <div class="hidden">
+            <input id="rReceiptNoInput" type="text" />
+            <button id="btnSaveReceiptNo" type="button">Save</button>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider mb-2">Payment Details</h4>
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <table class="w-full text-xs">
+              <thead class="bg-slate-100 text-slate-600">
+                <tr>
+                  <th class="text-left px-3 py-2 font-bold">Receipt No</th>
+                  <th class="text-left px-3 py-2 font-bold">Inst</th>
+                  <th class="text-left px-3 py-2 font-bold">Mode</th>
+                  <th class="text-left px-3 py-2 font-bold">Date</th>
+                  <th class="text-right px-3 py-2 font-bold">Amount</th>
+                </tr>
+              </thead>
+              <tbody id="rPaymentsTbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-center pt-1">
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <p class="text-[10px] font-bold text-slate-500 uppercase">Total Fee</p>
+            <p id="rTotalFee" class="text-sm font-extrabold text-slate-900 mt-0.5">₹0</p>
+          </div>
+          <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+            <p class="text-[10px] font-bold text-emerald-700 uppercase">Total Paid</p>
+            <p id="rPaidFee" class="text-sm font-extrabold text-emerald-700 mt-0.5">₹0</p>
+          </div>
+          <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200">
+            <p class="text-[10px] font-bold text-rose-700 uppercase">Pending</p>
+            <p id="rPendingFee" class="text-sm font-extrabold text-rose-600 mt-0.5">₹0</p>
+          </div>
+        </div>
+
+        <p class="text-[10px] text-center text-slate-400 pt-2 border-t border-dashed border-slate-200">
+          Thank you! Yeh computer-generated receipt hai.
+        </p>
+      </div>
+
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 shrink-0 flex-wrap">
+        <button type="button" id="btnCloseReceiptFooter" class="px-3.5 py-2 text-xs font-bold rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">
+          Close
+        </button>
+        <div class="flex items-center gap-2">
+          <a id="rWhatsAppBtn" href="#" target="_blank" rel="noopener" class="px-3.5 py-2 text-xs font-bold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition active:scale-95">
+            WhatsApp Receipt
+          </a>
+          <button type="button" id="btnPrintReceipt" class="px-4 py-2 text-xs font-bold rounded-xl bg-[#342670] hover:bg-[#261b54] text-white transition active:scale-95">
+            Print / PDF
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Receipt Format Desk (Excel-Style Editable Grid + Student Sync) -->
+  <div id="receiptFormatModal" class="hidden fixed inset-0 z-[83] flex items-center justify-center bg-slate-900/75 backdrop-blur-sm p-2 sm:p-4 overflow-y-auto">
+    <div class="animate-modal bg-white w-full max-w-5xl rounded-3xl shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 bg-emerald-600 text-white flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold">Receipt Excel Desk</h3>
+          <p class="text-[11px] text-emerald-100">Excel jaisa table — yahan edit/add/paste karne se Student ke Paid &amp; Pending auto-update honge</p>
+        </div>
+        <button type="button" id="btnCloseRecFormatModal" class="p-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <span class="text-[11px] sm:text-xs font-bold text-slate-600">Tip: Kisi bhi cell mein Excel se Ctrl+V paste kar sakte hain</span>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" id="btnAddRecRow" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white transition active:scale-95">
+            + Add Row
+          </button>
+          <button type="button" id="btnLoadRecFormat" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 transition">
+            Load Saved
+          </button>
+          <button type="button" id="btnCopyRecFormat" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-slate-900 hover:bg-slate-800 text-white transition">
+            Copy Excel
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-auto flex-1 bg-white">
+        <table class="w-full text-xs border-collapse min-w-[720px]">
+          <thead class="sticky top-0 z-10 bg-slate-100 text-slate-700 shadow-sm">
+            <tr>
+              <th class="border border-slate-300 px-2 py-2 text-center font-bold w-10">#</th>
+              <th class="border border-slate-300 px-2.5 py-2 text-left font-bold w-28">Recipe no</th>
+              <th class="border border-slate-300 px-2.5 py-2 text-left font-bold w-24">Gr</th>
+              <th class="border border-slate-300 px-2.5 py-2 text-left font-bold">name</th>
+              <th class="border border-slate-300 px-2.5 py-2 text-left font-bold w-32">mobile</th>
+              <th class="border border-slate-300 px-2.5 py-2 text-left font-bold w-28">amount</th>
+              <th class="border border-slate-300 px-2.5 py-2 text-left font-bold w-32">mode payment</th>
+              <th class="border border-slate-300 px-2.5 py-2 text-left font-bold w-32">date</th>
+              <th class="border border-slate-300 px-2 py-2 text-center font-bold w-12">Del</th>
+            </tr>
+          </thead>
+          <tbody id="receiptExcelTbody"></tbody>
+        </table>
+      </div>
+
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 shrink-0 flex-wrap">
+        <button type="button" id="btnCancelRecFormat" class="px-4 py-2 text-xs font-bold rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">
+          Close
+        </button>
+        <div class="flex items-center gap-3">
+          <span id="recExcelTotalHint" class="text-xs font-bold text-slate-600">Total: ₹0</span>
+          <button type="button" id="btnSaveRecFormat" class="px-5 py-2 text-xs font-bold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition active:scale-95">
+            Update &amp; Sync Students
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Std-wise Fee Structure Desk (Auto-Apply to Students) -->
+  <div id="feeStructureModal" class="hidden fixed inset-0 z-[84] flex items-center justify-center bg-slate-900/75 backdrop-blur-sm p-2 sm:p-4 overflow-y-auto">
+    <div class="animate-modal bg-white w-full max-w-4xl rounded-3xl shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 bg-[#342670] text-white flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold">Std-wise Fee Structure Desk</h3>
+          <p class="text-[11px] text-indigo-200">Board + Std ke hisab se 1st–4th installment dalein — Save karte hi matching students mein auto-apply hoga</p>
+        </div>
+        <button type="button" id="btnCloseFeeStructureModal" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <span class="text-[11px] sm:text-xs font-bold text-slate-600">Tip: Kisi bhi cell mein Excel se Ctrl+V paste kar sakte hain (Board, Std, 1st–4th Inst, Dates). Pending Date aate hi installment auto judegi</span>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" id="btnAddFeeStructRow" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white transition active:scale-95">
+            + Add Std Row
+          </button>
+          <button type="button" id="btnLoadFeeStruct" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 transition">
+            Load Saved
+          </button>
+          <button type="button" id="btnCopyFeeStruct" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-slate-900 hover:bg-slate-800 text-white transition">
+            Copy Excel
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-auto flex-1 bg-white">
+        <table class="w-full text-xs border-collapse min-w-[1080px]">
+          <thead class="sticky top-0 z-10 bg-slate-100 text-slate-700 shadow-sm">
+            <tr>
+              <th class="border border-slate-300 px-2.5 py-2 text-left font-bold w-28">Board</th>
+              <th class="border border-slate-300 px-2.5 py-2 text-left font-bold w-28">Std</th>
+              <th class="border border-slate-300 px-2.5 py-2 text-left font-bold">1st Inst (₹)</th>
+              <th class="border border-slate-300 px-2.5 py-2 text-left font-bold">2nd Inst (₹)</th>
+              <th class="border border-slate-300 px-2.5 py-2 text-left font-bold">3rd Inst (₹)</th>
+              <th class="border border-slate-300 px-2.5 py-2 text-left font-bold">4th Inst (₹)</th>
+              <th class="border border-slate-300 px-2.5 py-2 text-left font-bold bg-indigo-50 text-[#342670]">Total Fees (₹)</th>
+              <th class="border border-slate-300 px-2.5 py-2 text-left font-bold bg-amber-50 text-amber-900">2nd Pending Date</th>
+              <th class="border border-slate-300 px-2.5 py-2 text-left font-bold bg-amber-50 text-amber-900">3rd Pending Date</th>
+              <th class="border border-slate-300 px-2.5 py-2 text-left font-bold bg-amber-50 text-amber-900">4th Pending Date</th>
+              <th class="border border-slate-300 px-2 py-2 text-center font-bold w-12">Del</th>
+            </tr>
+          </thead>
+          <tbody id="feeStructureTbody"></tbody>
+        </table>
+      </div>
+
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 shrink-0">
+        <button type="button" id="btnCancelFeeStructure" class="px-4 py-2 text-xs font-bold rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">Close</button>
+        <button type="button" id="btnApplyFeeStructure" class="px-5 py-2 text-xs font-bold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition active:scale-95">
+          Save &amp; Apply to Students
+        </button>
+      </div>
+    </div>
+  </div>
+
+    <!-- Toast Notification -->
   <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[120] px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-xl"></div>
 
   <!-- MODAL: Role-Based Login Screen -->
@@ -743,6 +1029,10 @@
     let activeStudentId = null;
     let editingStudentId = null;
     let pendingPayment = null;
+    let receipts = [];
+    let lastReceiptNo = 0;
+    const LS_RECEIPTS = 'classfees_receipts_v1';
+    const LS_LAST_RECEIPT_NO = 'classfees_last_receipt_no_v1';
     let currentUserObj = null;
     let totalsUnlocked = false;
     let currentRole = null;
@@ -770,6 +1060,8 @@
         expenses = JSON.parse(localStorage.getItem(LS_EXPENSES) || '[]');
         attendanceByDate = JSON.parse(localStorage.getItem(LS_ATTENDANCE) || '{}');
         appUsers = JSON.parse(localStorage.getItem(LS_USERS) || '[]');
+        receipts = JSON.parse(localStorage.getItem(LS_RECEIPTS) || '[]');
+        lastReceiptNo = Number(localStorage.getItem(LS_LAST_RECEIPT_NO) || '0') || 0;
         const savedPwds = JSON.parse(localStorage.getItem(LS_PASSWORDS) || 'null');
         if (savedPwds && savedPwds.ADMIN) {
           USER_PASSWORDS = {
@@ -790,6 +1082,8 @@
         localStorage.setItem(LS_EXPENSES, JSON.stringify(expenses));
         localStorage.setItem(LS_ATTENDANCE, JSON.stringify(attendanceByDate));
         localStorage.setItem(LS_USERS, JSON.stringify(appUsers));
+        localStorage.setItem(LS_RECEIPTS, JSON.stringify(receipts));
+        localStorage.setItem(LS_LAST_RECEIPT_NO, String(lastReceiptNo));
       } catch (e) {}
     }
 
@@ -810,10 +1104,49 @@
       toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
     }
 
+    function getEffectiveInstallments(s) {
+      const rawOrig = [
+        Number(s.inst1) || 0,
+        Number(s.inst2) || 0,
+        Number(s.inst3) || 0,
+        Number(s.inst4) || 0
+      ];
+      // Untick (cnt = false) wali installment pending/total me count nahi hogi
+      const _today = todayISO();
+      const skip = [1, 2, 3, 4].map(i => !!s['skip' + i]);
+      const counted = [1, 2, 3, 4].map(i => !skip[i - 1] && (s['cnt' + i] !== false || (i > 1 && !!s['due' + i] && String(s['due' + i]) <= _today)));
+      const orig = rawOrig;
+      const grossTotal = orig[0] + orig[1] + orig[2] + orig[3];
+      let discAmt = Number(s.discountAmount) || 0;
+      const discPctInput = Number(s.discountPercent) || 0;
+      if (discAmt <= 0 && discPctInput > 0 && grossTotal > 0) {
+        discAmt = Math.round((grossTotal * discPctInput) / 100);
+      }
+      const grossForDisc = orig.reduce((a, v, i) => a + (skip[i] ? 0 : v), 0);
+      discAmt = Math.min(grossForDisc, Math.max(0, discAmt));
+      const discPct = grossTotal > 0 ? Number(((discAmt / grossTotal) * 100).toFixed(2)) : 0;
+
+      const eff = [...orig];
+      let remDisc = discAmt;
+      for (let i = 3; i >= 0; i--) {
+        if (remDisc <= 0) break;
+        if (skip[i]) continue;
+        if (eff[i] > 0) {
+          const cut = Math.min(eff[i], remDisc);
+          eff[i] = eff[i] - cut;
+          remDisc -= cut;
+        }
+      }
+      const countedEff = eff.map((v, i) => counted[i] ? v : 0);
+      return { orig, eff, countedEff, counted, skip, rawOrig, grossTotal, discountAmount: discAmt, discountPercent: discPct };
+    }
+
     function getStudentTotals(s) {
-      const total = (Number(s.inst1) || 0) + (Number(s.inst2) || 0) + (Number(s.inst3) || 0) + (Number(s.inst4) || 0);
+      const { grossTotal, discountAmount, discountPercent, eff, countedEff, counted } = getEffectiveInstallments(s);
+      const extraAmount = Math.max(0, Number(s.extraAmount) || 0);
+      const total = countedEff.reduce((a, b) => a + b, 0) + extraAmount;
       const paid = (Number(s.paid1) || 0) + (Number(s.paid2) || 0) + (Number(s.paid3) || 0) + (Number(s.paid4) || 0);
-      return { total, paid, pending: Math.max(0, total - paid) };
+      return { total, grossTotal, discountAmount, discountPercent, paid, pending: Math.max(0, total - paid), effInsts: eff, counted, extraAmount };
     }
 
     function isReminderDue(s) {
@@ -898,16 +1231,38 @@
         waBtn.classList.add('opacity-50', 'pointer-events-none');
       }
 
+      const { counted: instCounted, extraAmount: mExtra, effInsts, discountAmount: mDiscAmt, discountPercent: mDiscPct, grossTotal: mGross } = getStudentTotals(s);
       const listEl = document.getElementById('mInstallmentsList');
-      listEl.innerHTML = [1, 2, 3, 4].map(i => {
-        const fee = Number(s['inst' + i]) || 0;
+      const discNote = mDiscAmt > 0
+        ? `<div class="px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900 flex items-center justify-between">
+             <span>Discount (Last Inst se minus):</span>
+             <span>-${formatINR(mDiscAmt)} (${mDiscPct}%) • Gross: ${formatINR(mGross)}</span>
+           </div>`
+        : '';
+      const extraNote = mExtra > 0
+        ? `<div class="px-3 py-2 rounded-xl bg-sky-50 border border-sky-200 text-xs font-bold text-sky-900 flex items-center justify-between"><span>Extra Amount (total me judi hui):</span><span>+${formatINR(mExtra)}</span></div>`
+        : '';
+      listEl.innerHTML = discNote + extraNote + [1, 2, 3, 4].map(i => {
+        const origFee = Number(s['inst' + i]) || 0;
+        const fee = effInsts[i - 1];
         const paidAmt = Number(s['paid' + i]) || 0;
+        const isCounted = instCounted[i - 1];
+        if (!isCounted) {
+          return `
+          <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-dashed border-slate-300 bg-slate-50 opacity-80">
+            <div>
+              <p class="text-sm font-bold text-slate-500">Installment ${i}</p>
+              <p class="text-xs text-slate-400 mt-0.5">Fee: ${formatINR(origFee)} • ${s['skip' + i] ? 'Not count (total/pending me nahi judegi)' : 'Pending me count nahi ' + (s['due' + i] ? '• ' + s['due' + i].split('-').reverse().join('-') + ' ko auto judegi' : '(Fee Structure Desk me date set karein)')}</p>
+            </div>
+          </div>`;
+        }
         const isPaid = fee > 0 && paidAmt >= fee;
+        const discTag = fee < origFee ? ` <span class="text-[10px] font-bold text-amber-700 line-through">${formatINR(origFee)}</span>` : '';
         return `
           <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl border ${isPaid ? 'bg-emerald-50 border-emerald-300' : 'bg-white border-slate-200'}">
             <div>
               <p class="text-sm font-bold text-slate-900">Installment ${i}</p>
-              <p class="text-xs text-slate-500 mt-0.5">Fee: ${formatINR(fee)} • Paid: ${formatINR(paidAmt)}</p>
+              <p class="text-xs text-slate-500 mt-0.5">Fee: ${formatINR(fee)}${discTag} • Paid: ${formatINR(paidAmt)}</p>
             </div>
             <button type="button" data-toggle-inst="${i}" class="px-3.5 py-2 text-xs font-bold rounded-xl transition active:scale-95 ${isPaid ? 'bg-slate-200 hover:bg-slate-300 text-slate-800' : 'bg-emerald-600 hover:bg-emerald-700 text-white'}">
               ${isPaid ? 'Mark Unpaid' : 'Mark Paid'}
@@ -916,37 +1271,12 @@
       }).join('');
 
       listEl.querySelectorAll('[data-toggle-inst]').forEach(btn => {
-        btn.addEventListener('click', async () => {
+        btn.addEventListener('click', () => {
           const i = Number(btn.dataset.toggleInst);
-          const fee = Number(s['inst' + i]) || 0;
+          const fee = Number(getEffectiveInstallments(s).eff[i - 1]) || 0;
           const paidAmt = Number(s['paid' + i]) || 0;
-          if (fee === 0 && paidAmt === 0) {
-            showToast(`Installment ${i} ki fee ₹0 hai`);
-            return;
-          }
-          const isPaid = fee > 0 && paidAmt >= fee;
-
-          if (isPaid) {
-            s['paid' + i] = 0;
-            if (Array.isArray(s.payments)) {
-              s.payments = s.payments.filter(p => p.inst !== i);
-            }
-            persistLocal();
-            populateStudentModal(s);
-            renderAll();
-            if (isCloudReady && db) {
-              try { await db.collection('students').doc(s.id).set(s, { merge: true }); } catch (e) {}
-            }
-            showToast(`Installment ${i} Marked Unpaid`);
-            return;
-          }
-
-          pendingPayment = { stuId: s.id, inst: i };
-          document.getElementById('payModalSub').textContent = `${s.name} • Installment ${i} (Due: ${formatINR(Math.max(0, fee - paidAmt))})`;
-          document.getElementById('payAmountInput').value = Math.max(0, fee - paidAmt);
-          document.getElementById('payModeInput').value = 'Cash';
-          document.getElementById('payDateInput').value = todayISO();
-          openModal('paymentModal');
+          const due = Math.max(0, fee - paidAmt);
+          openPaymentModalForStudent(s, due > 0 ? due : pending, i);
         });
       });
 
@@ -1057,6 +1387,22 @@
         return matchQ && matchStd && matchSt;
       });
 
+      if (q) {
+        filtered.sort((a, b) => {
+          const aGr = String(a.grNo || '').trim().toLowerCase();
+          const bGr = String(b.grNo || '').trim().toLowerCase();
+          const aExact = aGr === q ? 0 : 1;
+          const bExact = bGr === q ? 0 : 1;
+          if (aExact !== bExact) return aExact - bExact;
+          const aStarts = aGr.startsWith(q) ? 0 : 1;
+          const bStarts = bGr.startsWith(q) ? 0 : 1;
+          if (aStarts !== bStarts) return aStarts - bStarts;
+          const aNum = parseInt(aGr.replace(/\D/g, ''), 10);
+          const bNum = parseInt(bGr.replace(/\D/g, ''), 10);
+          if (!Number.isNaN(aNum) && !Number.isNaN(bNum) && aNum !== bNum) return aNum - bNum;
+          return aGr.localeCompare(bGr);
+        });
+      }
       if (visEl) visEl.textContent = filtered.length;
       if (filtered.length === 0) {
         container.innerHTML = `<div class="bg-white rounded-2xl p-10 text-center border border-slate-200"><p class="text-sm text-slate-500 font-medium">No students found matching this filter.</p></div>`;
@@ -1209,6 +1555,25 @@
           appUsers = list; persistLocal();
           if (!document.getElementById('settingsModal').classList.contains('hidden')) renderUsersList();
         });
+
+        db.collection('receipts').onSnapshot((snap) => {
+          if (isSavingReceipts) return;
+          const list = []; snap.forEach((doc) => list.push({ id: doc.id, ...doc.data() }));
+          if (list.length > 0 || receipts.length === 0) {
+            receipts = list;
+            persistLocal();
+          }
+        });
+
+        db.collection('settings').doc('receiptMeta').onSnapshot((doc) => {
+          if (doc.exists && doc.data()?.lastNo !== undefined) {
+            const n = Number(doc.data().lastNo) || 0;
+            if (n > lastReceiptNo) {
+              lastReceiptNo = n;
+              try { localStorage.setItem(LS_LAST_RECEIPT_NO, String(lastReceiptNo)); } catch (e) {}
+            }
+          }
+        });
       } catch (err) {
         setSyncStatus(false, 'Local Sync Active'); renderAll();
       }
@@ -1328,7 +1693,8 @@
           'GR No': s.grNo || '', 'Name': s.name || '', 'Std': s.std || '', 'Mobile': s.mobile || '', 'Desk': s.desk || '',
           '1st Inst': Number(s.inst1) || 0, '2nd Inst': Number(s.inst2) || 0, '3rd Inst': Number(s.inst3) || 0, '4th Inst': Number(s.inst4) || 0,
           'Paid 1': Number(s.paid1) || 0, 'Paid 2': Number(s.paid2) || 0, 'Paid 3': Number(s.paid3) || 0, 'Paid 4': Number(s.paid4) || 0,
-          'Total Fee': t.total, 'Total Paid': t.paid, 'Pending': t.pending,
+          'Gross Fee': t.grossTotal, 'Discount (₹)': t.discountAmount, 'Discount (%)': t.discountPercent,
+          'Extra Amount': Number(s.extraAmount) || 0, 'Total Fee': t.total, 'Total Paid': t.paid, 'Pending': t.pending,
           'Response Status': s.responseStatus || '', 'Expected Date': s.expectedDate || '', 'Remark': s.remark || '',
           'Status': s.isLeft ? 'LEFT' : 'ACTIVE'
         };
@@ -1342,7 +1708,7 @@
 
     function downloadFeesSample() {
       const sample = [
-        { 'GR No': '101', 'Name': 'Sample Student', 'Std': '10th', 'Mobile': '9876543210', 'Desk': 'Morning', '1st Inst': 4000, '2nd Inst': 4000, '3rd Inst': 4000, '4th Inst': 4000, 'Paid 1': 4000, 'Paid 2': 0, 'Paid 3': 0, 'Paid 4': 0 }
+        { 'GR No': '101', 'Name': 'Sample Student', 'Std': '10th', 'Mobile': '9876543210', 'Desk': 'Morning', '1st Inst': 4000, '2nd Inst': 4000, '3rd Inst': 4000, '4th Inst': 4000, 'Paid 1': 4000, 'Paid 2': 0, 'Paid 3': 0, 'Paid 4': 0, 'Discount (₹)': 0, 'Discount (%)': 0 }
       ];
       const ws = XLSX.utils.json_to_sheet(sample);
       const wb = XLSX.utils.book_new();
@@ -1452,11 +1818,18 @@
       form.std.value = stu.std || '';
       form.name.value = stu.name || '';
       form.mobile.value = stu.mobile || '';
-      form.desk.value = stu.desk || '';
+      const bVal = String(stu.desk || 'GSEB').toUpperCase();
+      form.desk.value = ['GSEB', 'CBSE', 'ICSE'].includes(bVal) ? bVal : 'GSEB';
       form.inst1.value = Number(stu.inst1 || 0);
       form.inst2.value = Number(stu.inst2 || 0);
       form.inst3.value = Number(stu.inst3 || 0);
       form.inst4.value = Number(stu.inst4 || 0);
+      [1, 2, 3, 4].forEach(i => { if (form['skip' + i]) form['skip' + i].checked = !!stu['skip' + i]; });
+      if (form.extraAmount) form.extraAmount.value = Number(stu.extraAmount || 0);
+      const { discountAmount: eDiscAmt, discountPercent: eDiscPct } = getStudentTotals(stu);
+      form.discountAmount.value = eDiscAmt;
+      form.discountPercent.value = eDiscPct;
+      if (typeof updateAddDiscountHint === 'function') updateAddDiscountHint();
       closeModal('studentModal');
       openModal('addStudentModal');
     });
@@ -1466,6 +1839,10 @@
       editingStudentId = null;
       const form = document.getElementById('addStudentForm');
       form.reset();
+      if (form.extraAmount) form.extraAmount.value = 0;
+      if (form.discountAmount) form.discountAmount.value = 0;
+      if (form.discountPercent) form.discountPercent.value = 0;
+      if (typeof updateAddDiscountHint === 'function') updateAddDiscountHint();
       form.querySelector('h3').textContent = 'Add New Student';
       form.querySelector('button[type="submit"]').textContent = 'Add Student';
       openModal('addStudentModal');
@@ -1485,7 +1862,14 @@
         inst1: Number(fd.get('inst1') || 0),
         inst2: Number(fd.get('inst2') || 0),
         inst3: Number(fd.get('inst3') || 0),
-        inst4: Number(fd.get('inst4') || 0)
+        inst4: Number(fd.get('inst4') || 0),
+        skip1: fd.get('skip1') === 'on',
+        skip2: fd.get('skip2') === 'on',
+        skip3: fd.get('skip3') === 'on',
+        skip4: fd.get('skip4') === 'on',
+        extraAmount: Math.max(0, Number(fd.get('extraAmount') || 0)),
+        discountAmount: Number(fd.get('discountAmount') || 0),
+        discountPercent: Number(fd.get('discountPercent') || 0)
       };
       if (!data.name) return;
 
@@ -1513,6 +1897,15 @@
         payments: [],
         isLeft: false
       };
+      {
+        const _n = (v) => String(v || '').trim().toLowerCase();
+        const _fs = (typeof feeStructures !== 'undefined' ? feeStructures : []);
+        const _m = _fs.find(r => _n(r.std) === _n(newStu.std) && String(r.board).toUpperCase() === String(newStu.desk || 'GSEB').toUpperCase()) || _fs.find(r => _n(r.std) === _n(newStu.std));
+        if (_m) [2, 3, 4].forEach(n => { newStu['due' + n] = _m['date' + n] || ''; });
+        // 1st Inst hamesha pending me; 2nd–4th tab judegi jab desk ki date aaye (date nahi hai to turant)
+        newStu.cnt1 = true;
+        [2, 3, 4].forEach(n => { newStu['cnt' + n] = !newStu['due' + n]; });
+      }
       students.push(newStu);
       persistLocal();
       renderAll();
@@ -1545,6 +1938,58 @@
         try { await db.collection('attendance').doc(dateKey).set(updates, { merge: true }); } catch (e) {}
       }
       showToast('All marked Present ✓');
+    });
+
+    // Attendance WhatsApp Report (Absent Students Only)
+    function buildAttendanceReportText() {
+      const dateKey = document.getElementById('attDateInput').value || todayISO();
+      const stdFilter = document.getElementById('attStdFilter').value || 'ALL';
+      const dayMap = attendanceByDate[dateKey] || {};
+      const list = students.filter(s => !s.isLeft && (stdFilter === 'ALL' || s.std === stdFilter));
+      const absentList = list.filter(s => dayMap[s.id] === 'A');
+
+      if (absentList.length === 0) {
+        return `*Absent Students (0):*`;
+      }
+
+      const stds = [...new Set(absentList.map(s => String(s.std || '').trim()).filter(Boolean))];
+      const stdText = stds.length > 0 ? ` std ${stds.join(', ')}` : '';
+      const lines = absentList.map((s, idx) => `${idx + 1}. ${s.name || 'Student'} (${s.grNo || '-'})`);
+      return `*Absent Students (${absentList.length}):*${stdText}\n${lines.join('\n')}`;
+    }
+
+    async function copyTextToClipboard(text) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (e) {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    document.getElementById('btnAttCopyWA')?.addEventListener('click', async () => {
+      const text = buildAttendanceReportText();
+      const ok = await copyTextToClipboard(text);
+      showToast(ok ? 'WhatsApp Absent report copied ✓' : 'Copy failed, try WhatsApp Share');
+    });
+
+    document.getElementById('btnAttShareWA')?.addEventListener('click', () => {
+      const text = buildAttendanceReportText();
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
     });
 
     // Unified Import / Export Hub Listeners
@@ -1620,12 +2065,16 @@
         const paid2 = Number(pick(['Paid 2', 'Paid2', 'paid2']) || 0);
         const paid3 = Number(pick(['Paid 3', 'Paid3', 'paid3']) || 0);
         const paid4 = Number(pick(['Paid 4', 'Paid4', 'paid4']) || 0);
+        const discountAmount = Number(pick(['Discount (₹)', 'Discount Amount', 'Discount', 'discountAmount']) || 0);
+        const discountPercent = Number(pick(['Discount (%)', 'Discount Percent', 'discountPercent']) || 0);
+        const extraRaw = pick(['Extra Amount', 'Extra', 'extraAmount']);
 
         const existing = grNo ? students.find(s => String(s.grNo).trim() === grNo) : null;
         if (existing) {
           Object.assign(existing, {
             name: name || existing.name, std: std || existing.std, mobile: mobile || existing.mobile, desk: desk || existing.desk,
-            inst1, inst2, inst3, inst4, paid1, paid2, paid3, paid4
+            inst1, inst2, inst3, inst4, paid1, paid2, paid3, paid4, discountAmount, discountPercent,
+            ...((extraRaw !== undefined && extraRaw !== '') ? { extraAmount: Math.max(0, Number(extraRaw) || 0) } : {})
           });
           if (isCloudReady && db) {
             try { await db.collection('students').doc(existing.id).set(existing, { merge: true }); } catch (e) {}
@@ -1636,7 +2085,8 @@
             id: 's_' + (grNo ? grNo.replace(/\W/g, '') : Date.now() + '_' + added),
             grNo: grNo || String(students.length + 101),
             name: name || 'Student', std, mobile, desk,
-            inst1, inst2, inst3, inst4, paid1, paid2, paid3, paid4,
+            inst1, inst2, inst3, inst4, paid1, paid2, paid3, paid4, discountAmount, discountPercent,
+            extraAmount: Math.max(0, Number(extraRaw) || 0),
             responseStatus: '', expectedDate: '', remark: '',
             payments: [], isLeft: false
           };
@@ -1807,7 +2257,7 @@
     const performLogout = () => {
       currentRole = null; totalsUnlocked = false; activeStudentId = null; editingStudentId = null;
       pendingPayment = null;
-      closeModal('paymentModal'); closeModal('studentModal'); closeModal('addStudentModal'); closeModal('attendanceModal'); closeModal('accountDepModal');
+      closeModal('feeStructureModal'); closeModal('receiptFormatModal'); closeModal('receiptModal'); closeModal('paymentModal'); closeModal('studentModal'); closeModal('addStudentModal'); closeModal('attendanceModal'); closeModal('accountDepModal');
       closeModal('settingsModal'); closeModal('impExpHubModal'); closeModal('importModal'); closeModal('attExportModal');
       document.getElementById('loginPasswordInput').value = '';
       document.getElementById('loginErrorMsg').classList.add('hidden');
@@ -1866,7 +2316,45 @@
       }
     });
 
-    // Record Payment Modal Handlers
+    function getNextReceiptNo() {
+      return lastReceiptNo > 0 ? String(lastReceiptNo + 1) : '';
+    }
+
+    async function syncLastReceiptNoIfNumeric(val) {
+      const num = parseInt(String(val || '').replace(/\D/g, ''), 10);
+      if (!Number.isNaN(num) && num > lastReceiptNo) {
+        lastReceiptNo = num;
+        persistLocal();
+        if (isCloudReady && db) {
+          try { await db.collection('settings').doc('receiptMeta').set({ lastNo: lastReceiptNo }, { merge: true }); } catch (e) {}
+        }
+      }
+    }
+
+    function openPaymentModalForStudent(s, suggestedAmt = 0, preferredInst = null) {
+      const { pending } = getStudentTotals(s);
+      pendingPayment = { stuId: s.id, inst: preferredInst };
+      const nextNo = getNextReceiptNo();
+      const recInput = document.getElementById('payReceiptNoInput');
+      recInput.value = nextNo;
+      recInput.placeholder = nextNo ? `Next: ${nextNo}` : '1st time: e.g. 14';
+      document.getElementById('payModalSub').textContent = `${s.name} • Pending: ${formatINR(pending)} (Auto-adjusts installments)`;
+      document.getElementById('payAmountInput').value = '';
+      document.getElementById('payModeInput').value = 'Cash';
+      document.getElementById('payDateInput').value = todayISO();
+      openModal('paymentModal');
+    }
+
+    document.getElementById('btnSingleMarkPaid')?.addEventListener('click', () => {
+      if (!activeStudentId) return;
+      const stu = students.find(x => x.id === activeStudentId);
+      if (!stu) return;
+      const { pending } = getStudentTotals(stu);
+      if (pending <= 0) { showToast('Is student ki koi fee pending nahi hai'); return; }
+      openPaymentModalForStudent(stu, pending, null);
+    });
+
+    // Record Payment Modal Handlers (Auto-adjust across remaining installments + Receipt)
     document.getElementById('btnClosePaymentModal')?.addEventListener('click', () => { pendingPayment = null; closeModal('paymentModal'); });
     document.getElementById('btnCancelPaymentModal')?.addEventListener('click', () => { pendingPayment = null; closeModal('paymentModal'); });
     document.getElementById('paymentModal')?.addEventListener('click', (e) => {
@@ -1877,25 +2365,1215 @@
       if (!pendingPayment) return;
       const stu = students.find(x => x.id === pendingPayment.stuId);
       if (!stu) return;
-      const i = pendingPayment.inst;
+      const recipeNo = String(document.getElementById('payReceiptNoInput').value || '').trim();
       const amt = Number(document.getElementById('payAmountInput').value || 0);
       const mode = document.getElementById('payModeInput').value || 'Cash';
       const date = document.getElementById('payDateInput').value || todayISO();
+      if (!recipeNo) { showToast('Recipe no dalein'); return; }
       if (amt <= 0) { showToast('Sahi amount dalein'); return; }
 
-      stu['paid' + i] = (Number(stu['paid' + i]) || 0) + amt;
-      if (!Array.isArray(stu.payments)) stu.payments = [];
-      stu.payments.push({ inst: i, amount: amt, mode, date });
+      // Auto-adjust remaining amount across installments 1..4
+      let remaining = amt;
+      const order = [1, 2, 3, 4];
+      if (pendingPayment.inst && order.includes(pendingPayment.inst)) {
+        order.splice(order.indexOf(pendingPayment.inst), 1);
+        order.unshift(pendingPayment.inst);
+      }
 
+      if (!Array.isArray(stu.payments)) stu.payments = [];
+      for (const idx of order) {
+        if (remaining <= 0) break;
+        const fee = getEffectiveInstallments(stu).countedEff[idx - 1];
+        const curPaid = Number(stu['paid' + idx]) || 0;
+        const due = Math.max(0, fee - curPaid);
+        if (due > 0) {
+          const applied = Math.min(due, remaining);
+          stu['paid' + idx] = curPaid + applied;
+          stu.payments.push({ inst: idx, amount: applied, mode, date, recipeNo });
+          remaining -= applied;
+        }
+      }
+      if (remaining > 0) {
+        stu['paid4'] = (Number(stu['paid4']) || 0) + remaining;
+        stu.payments.push({ inst: 4, amount: remaining, mode, date, recipeNo });
+      }
+
+      // Save Receipt Record
+      const recObj = {
+        id: 'r_' + recipeNo + '_' + Date.now(),
+        recipeNo,
+        grNo: String(stu.grNo || '').trim(),
+        name: String(stu.name || '').trim(),
+        mobile: String(stu.mobile || '').trim(),
+        amount: amt,
+        modePayment: mode,
+        date
+      };
+      receipts.unshift(recObj);
+      stu.lastReceiptNo = recipeNo;
+
+      await syncLastReceiptNoIfNumeric(recipeNo);
       persistLocal();
       populateStudentModal(stu);
       renderAll();
+
       if (isCloudReady && db) {
-        try { await db.collection('students').doc(stu.id).set(stu, { merge: true }); } catch (err) {}
+        try {
+          await db.collection('students').doc(stu.id).set(stu, { merge: true });
+          await db.collection('receipts').doc(recObj.id).set(recObj);
+        } catch (err) {}
       }
       pendingPayment = null;
       closeModal('paymentModal');
-      showToast(`₹${amt.toLocaleString('en-IN')} (${mode}) saved ✓`);
+      showToast(`Receipt #${recipeNo} • ₹${amt.toLocaleString('en-IN')} (${mode}) saved ✓`);
+    });
+
+    // ===== FEE RECEIPT MODAL (MANUAL/AUTO NUMBER + EDIT + EXCEL I/O) =====
+    let receiptWaCtx = null;
+
+    function buildSingleReceiptWhatsAppText(s, p, total, paid, pending) {
+      return [
+        `*Athenas Scientific Classes — Fee Receipt*`,
+        `Receipt no: #${p.recipeNo || s.lastReceiptNo || '-'}`,
+        `Date: ${p.date && p.date !== '-' ? p.date : todayISO()}`,
+        `Student: ${s.name || '-'} (GR: ${s.grNo || '-'}, Std: ${s.std || '-'})`,
+        `\nPayment: ${formatINR(p.amount)} • Inst ${p.inst || '-'} • ${p.mode || 'Cash'}`,
+        `\nTotal Fee: ${formatINR(total)}`,
+        `Total Paid: ${formatINR(paid)}`,
+        `Pending: ${formatINR(pending)}`,
+        `\nThank you! — Learn Today. Lead Tomorrow.`
+      ].join('\n');
+    }
+
+    function openWaReceiptPicker() {
+      const c = receiptWaCtx;
+      if (!c) return;
+      const go = (text) => window.open(`https://wa.me/91${c.cleanMob}?text=${encodeURIComponent(text)}`, '_blank');
+      const pays = c.payRows;
+      if (pays.length === 0) { showToast('Abhi koi payment record nahi hai'); return; }
+      if (pays.length === 1) { go(buildSingleReceiptWhatsAppText(c.s, pays[0], c.total, c.paid, c.pending)); return; }
+
+      let ov = document.getElementById('waReceiptPicker');
+      if (ov) ov.remove();
+      ov = document.createElement('div');
+      ov.id = 'waReceiptPicker';
+      ov.className = 'fixed inset-0 z-[95] flex items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4';
+      ov.innerHTML = `
+        <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+          <div class="px-5 py-4 bg-emerald-600 text-white">
+            <h3 class="text-base font-extrabold">WhatsApp Receipt</h3>
+            <p class="text-[11px] text-emerald-100">${(c.s.name || 'Student')} • Konsi receipt bhejni hai? Select karein</p>
+          </div>
+          <div id="waPickList" class="p-3 space-y-2 overflow-y-auto"></div>
+          <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+            <button type="button" id="waPickCancel" class="px-4 py-2 text-xs font-bold rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">Cancel</button>
+          </div>
+        </div>`;
+      document.body.appendChild(ov);
+      const list = ov.querySelector('#waPickList');
+      pays.forEach(p => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white hover:bg-emerald-50 hover:border-emerald-300 text-left transition active:scale-[0.99]';
+        b.innerHTML = `<div><p class="text-sm font-extrabold text-[#342670]">#${p.recipeNo || c.s.lastReceiptNo || '-'}</p><p class="text-[11px] text-slate-500">Inst ${p.inst || '-'} • ${p.mode || 'Cash'} • ${p.date || '-'}</p></div><span class="text-sm font-extrabold text-emerald-700">${formatINR(p.amount)}</span>`;
+        b.addEventListener('click', () => { ov.remove(); go(buildSingleReceiptWhatsAppText(c.s, p, c.total, c.paid, c.pending)); });
+        list.appendChild(b);
+      });
+      const all = document.createElement('button');
+      all.type = 'button';
+      all.className = 'w-full px-3.5 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition';
+      all.textContent = 'Saari receipts (poori summary)';
+      all.addEventListener('click', () => { ov.remove(); go(c.fullText); });
+      list.appendChild(all);
+      ov.querySelector('#waPickCancel').addEventListener('click', () => ov.remove());
+      ov.addEventListener('click', (e) => { if (e.target === ov) ov.remove(); });
+    }
+
+    document.getElementById('rWhatsAppBtn')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      openWaReceiptPicker();
+    });
+
+    function buildReceiptWhatsAppText(s, recNo, total, paid, pending, payRows) {
+      const today = todayISO();
+      const lines = payRows.map(p => `• #${p.recipeNo || s.lastReceiptNo || recNo || '-'} | Inst ${p.inst || '-'}: ${formatINR(p.amount)} (${p.mode || 'Cash'}, ${p.date || '-'})`);
+      return [
+        `*Athenas Scientific Classes — Fee Receipt*`,
+        `Recipe no: ${recNo || '-'}`,
+        `Date: ${today}`,
+        `Student: ${s.name || '-'} (GR: ${s.grNo || '-'}, Std: ${s.std || '-'})`,
+        payRows.length > 0 ? `\n*Payments:*\n${lines.join('\n')}` : `\nNo payment received yet.`,
+        `\nTotal Fee: ${formatINR(total)}`,
+        `Total Paid: ${formatINR(paid)}`,
+        `Pending: ${formatINR(pending)}`,
+        `\nThank you! — Learn Today. Lead Tomorrow.`
+      ].join('\n');
+    }
+
+    function openReceiptModal(s) {
+      if (!s) return;
+      const { total, paid, pending } = getStudentTotals(s);
+      const today = todayISO();
+      const lastPayRec = Array.isArray(s.payments) ? [...s.payments].reverse().find(p => p.recipeNo)?.recipeNo : '';
+      const recNo = s.lastReceiptNo || lastPayRec || getNextReceiptNo() || '';
+
+      const recInput = document.getElementById('rReceiptNoInput');
+      recInput.value = recNo;
+      recInput.placeholder = 'e.g. 14';
+      document.getElementById('rReceiptDate').textContent = today;
+      document.getElementById('rStudentName').textContent = s.name || 'Student';
+      document.getElementById('rStudentGR').textContent = s.grNo || '-';
+      document.getElementById('rStudentStd').textContent = s.std || '-';
+      document.getElementById('rStudentDesk').textContent = s.desk || '-';
+      document.getElementById('rStudentMobile').textContent = s.mobile || '-';
+      document.getElementById('rTotalFee').textContent = formatINR(total);
+      document.getElementById('rPaidFee').textContent = formatINR(paid);
+      document.getElementById('rPendingFee').textContent = formatINR(pending);
+
+      let payRows = Array.isArray(s.payments) ? s.payments.filter(p => Number(p.amount) > 0) : [];
+      if (payRows.length === 0) {
+        [1, 2, 3, 4].forEach(i => {
+          const pAmt = Number(s['paid' + i]) || 0;
+          if (pAmt > 0) payRows.push({ inst: i, mode: 'Cash', date: '-', amount: pAmt });
+        });
+      }
+
+      const tbody = document.getElementById('rPaymentsTbody');
+      if (payRows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="px-3 py-4 text-center text-slate-400">Abhi koi payment record nahi hai.</td></tr>`;
+      } else {
+        tbody.innerHTML = payRows.map(p => `
+          <tr>
+            <td class="px-3 py-2 font-extrabold text-[#342670]">#${p.recipeNo || s.lastReceiptNo || recNo || '-'}</td>
+            <td class="px-3 py-2 font-semibold text-slate-800">Inst ${p.inst || '-'}</td>
+            <td class="px-3 py-2 text-slate-600">${p.mode || 'Cash'}</td>
+            <td class="px-3 py-2 text-slate-600">${p.date || '-'}</td>
+            <td class="px-3 py-2 text-right font-bold text-emerald-700">${formatINR(p.amount)}</td>
+          </tr>
+        `).join('');
+      }
+
+      const cleanMob = String(s.mobile || '').replace(/\D/g, '').slice(-10);
+      const waText = buildReceiptWhatsAppText(s, recNo, total, paid, pending, payRows);
+      const waBtn = document.getElementById('rWhatsAppBtn');
+      receiptWaCtx = { s, recNo, total, paid, pending, payRows, cleanMob, fullText: waText };
+      waBtn.href = '#';
+      waBtn.removeAttribute('target');
+      if (cleanMob.length >= 10) {
+        waBtn.classList.remove('opacity-50', 'pointer-events-none');
+      } else {
+        waBtn.classList.add('opacity-50', 'pointer-events-none');
+      }
+
+      openModal('receiptModal');
+    }
+
+    document.getElementById('btnSaveReceiptNo')?.addEventListener('click', async () => {
+      if (!activeStudentId) return;
+      const stu = students.find(x => x.id === activeStudentId);
+      if (!stu) return;
+      const newNo = String(document.getElementById('rReceiptNoInput').value || '').trim();
+      if (!newNo) { showToast('Recipe no dalein'); return; }
+      stu.lastReceiptNo = newNo;
+      await syncLastReceiptNoIfNumeric(newNo);
+      persistLocal();
+      if (isCloudReady && db) {
+        try { await db.collection('students').doc(stu.id).set({ lastReceiptNo: newNo }, { merge: true }); } catch (e) {}
+      }
+      openReceiptModal(stu);
+      showToast(`Recipe no updated to ${newNo} ✓`);
+    });
+
+    document.getElementById('btnOpenReceipt')?.addEventListener('click', () => {
+      if (!activeStudentId) return;
+      const stu = students.find(x => x.id === activeStudentId);
+      if (stu) openReceiptModal(stu);
+    });
+    document.getElementById('btnCloseReceiptModal')?.addEventListener('click', () => closeModal('receiptModal'));
+    document.getElementById('btnCloseReceiptFooter')?.addEventListener('click', () => closeModal('receiptModal'));
+    document.getElementById('receiptModal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'receiptModal') closeModal('receiptModal');
+    });
+    // ===== Printable Receipt in Athenas format (auto-filled) =====
+    const RECEIPT_LOGO = 'data:image/png;base64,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';
+
+    function amountToIndianWords(num) {
+      num = Math.round(Number(num) || 0);
+      if (num <= 0) return '';
+      const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+      const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+      const two = (n) => n < 20 ? ones[n] : tens[Math.floor(n / 10)] + (n % 10 ? ' ' + ones[n % 10] : '');
+      const three = (n) => (n >= 100 ? ones[Math.floor(n / 100)] + ' Hundred' + (n % 100 ? ' ' : '') : '') + (n % 100 ? two(n % 100) : '');
+      const parts = [];
+      const crore = Math.floor(num / 10000000); num %= 10000000;
+      const lakh = Math.floor(num / 100000); num %= 100000;
+      const thou = Math.floor(num / 1000); num %= 1000;
+      if (crore) parts.push(two(crore) + ' Crore');
+      if (lakh) parts.push(two(lakh) + ' Lakh');
+      if (thou) parts.push(two(thou) + ' Thousand');
+      if (num) parts.push(three(num));
+      return parts.join(' ');
+    }
+
+    function escHtml(v) {
+      return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function fmtDMY(iso) {
+      const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+      return m ? `${m[3]}-${m[2]}-${m[1]}` : String(iso || '');
+    }
+
+    function buildReceiptSheetHtml(s, p) {
+      const amt = Number(p?.amount) || 0;
+      const words = amt > 0 ? amountToIndianWords(amt) + ' Rupees Only' : '';
+      const mode = p?.mode ? String(p.mode) : '';
+      const recNo = p?.recipeNo || s.lastReceiptNo || '';
+      const date = p?.date && p.date !== '-' ? fmtDMY(p.date) : fmtDMY(todayISO());
+      return `
+      <div class="sheet">
+        <div class="rc">
+          <div class="top">
+            <img class="logo" src="${RECEIPT_LOGO}" alt="" />
+            <div class="topmid">
+              <div class="blessings"><span>ll Om Shri Ganeshay Namah ll</span><span>ll Om Sai Ram ll</span></div>
+              <div class="title">ATHENAS SCIENTIFIC CLASSES</div>
+              <div class="addr">NO.7 / 1<sup>ST</sup> FLOOR SHIV POINT SANGAM CROSSROAD BHESTAN SURAT-395023</div>
+              <div class="tags"><span>FOR NURSERY TO 10<sup>TH</sup> STD</span><span>ENGLISH MED.</span><span>GSEB/CBSE</span></div>
+              <div class="contact"><span>✉ athenasscientificclasses@gmail.com</span><span>◎ athenasscientificclasses</span></div>
+            </div>
+            <div class="topright">
+              <div class="owner">SADRIKA PANDEY<small>B.SC,M.SC(MICROBIOLOGY</small></div>
+              <div class="ph">☎ +91 90234 87488</div>
+              <div class="ph">✆ +91 63531 70037</div>
+            </div>
+          </div>
+          <div class="bar"><span>Date : <b>${escHtml(date)}</b></span><span class="pill">RECEIPT</span><span>Receipt No. : <b>${escHtml(recNo)}</b></span></div>
+          <div class="body">
+            <div class="row"><span>Received with thanks from</span><span class="fill grow">${escHtml(s.name)}</span><span>under Reg No</span><span class="fill w140">${escHtml(s.grNo)}</span></div>
+            <div class="row"><span>Mobile No:-</span><span class="fill w190">${escHtml(s.mobile)}</span></div>
+            <div class="row"><span>Rupees</span><span class="fill w120">${amt > 0 ? escHtml(amt) : ''}</span><span>By</span><span class="fill w90">${escHtml(mode)}</span><span>Date</span><span class="fill w120">${escHtml(date)}</span></div>
+            <div class="row"><span>Rupees(figure)</span><span class="fill grow">${escHtml(words)}</span></div>
+            <div class="rsbox">Rs. <b>${amt > 0 ? escHtml(amt) + '/-' : ''}</b></div>
+            <div class="note">Cheque Subject to Realization</div>
+            <div class="foot"><span>*fee not Refundable</span><span class="sign">Authorized Signatory</span></div>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    const RECEIPT_SHEET_CSS = `
+      @page { size: A5 landscape; margin: 6mm; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; background: #fff; font-family: Arial, Helvetica, sans-serif; color: #111; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .sheet { width: 100%; page-break-after: always; break-after: page; }
+      .sheet:last-child { page-break-after: auto; break-after: auto; }
+      .rc { border: 1.6px solid #222; width: 100%; height: 134mm; display: flex; flex-direction: column; }
+      .top { display: flex; align-items: flex-start; gap: 8px; padding: 6px 8px 4px; border-bottom: 1.6px solid #222; }
+      .logo { width: 62px; height: auto; margin-top: 4px; }
+      .topmid { flex: 1; min-width: 0; }
+      .blessings { display: flex; justify-content: space-around; font-size: 8px; margin-bottom: 1px; }
+      .title { font-size: 27px; font-weight: 900; letter-spacing: .2px; line-height: 1.05; white-space: nowrap; }
+      .addr { font-size: 9.5px; margin-top: 2px; white-space: nowrap; }
+      .tags { display: flex; gap: 6px; margin-top: 4px; justify-content: center; }
+      .tags span { border: 1px solid #333; border-radius: 4px; padding: 1px 6px; font-size: 8.5px; }
+      .contact { display: flex; gap: 22px; font-size: 10px; margin-top: 5px; }
+      .topright { text-align: right; font-size: 10px; white-space: nowrap; }
+      .owner { font-size: 14px; letter-spacing: .3px; }
+      .owner small { display: block; font-size: 6px; letter-spacing: 0; margin-bottom: 6px; }
+      .ph { font-size: 11px; margin-top: 4px; }
+      .bar { display: flex; justify-content: space-between; align-items: center; padding: 5px 10px; border-bottom: 1.6px solid #222; font-size: 12px; }
+      .pill { background: #111; color: #fff; font-weight: 800; letter-spacing: .5px; font-size: 14px; padding: 3px 18px; border-radius: 999px; }
+      .body { flex: 1; padding: 10px 14px 8px; display: flex; flex-direction: column; justify-content: space-between; font-size: 12.5px; }
+      .row { display: flex; align-items: flex-end; gap: 6px; }
+      .row > span { white-space: nowrap; }
+      .fill { border-bottom: 1px solid #222; padding: 0 4px 1px; font-weight: 700; min-height: 16px; text-align: left; overflow: hidden; text-overflow: clip; }
+      .grow { flex: 1; }
+      .w90 { width: 70px; } .w110 { width: 80px; } .w120 { width: 80px; } .w140 { width: 90px; } .w190 { width: 140px; }
+      .rsbox { width: 150px; border: 1.4px solid #222; border-radius: 8px; padding: 6px 10px; font-size: 15px; min-height: 34px; }
+      .rsbox b { font-size: 16px; }
+      .note { font-size: 12px; }
+      .foot { display: flex; justify-content: space-between; align-items: flex-end; font-size: 12px; }
+      .sign { margin-right: 40px; }
+    `;
+
+    function printReceiptsInFormat(s, payList) {
+      const list = payList.length ? payList : [null];
+      const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Receipt - ${escHtml(s.name)}</title><style>${RECEIPT_SHEET_CSS}</style></head><body>${list.map(p => buildReceiptSheetHtml(s, p)).join('')}</body></html>`;
+
+      let blobUrl = '';
+      try { blobUrl = URL.createObjectURL(new Blob([html], { type: 'text/html' })); } catch (e) {}
+
+      const old = document.getElementById('receiptPrintPreview');
+      if (old) old.remove();
+      const ov = document.createElement('div');
+      ov.id = 'receiptPrintPreview';
+      ov.className = 'fixed inset-0 z-[96] flex items-center justify-center bg-slate-900/80 backdrop-blur-sm p-3';
+      ov.innerHTML = `
+        <div class="bg-white w-full max-w-3xl rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[94vh]">
+          <div class="px-5 py-3 bg-[#342670] text-white flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-extrabold">Receipt Preview</h3>
+              <p class="text-[11px] text-indigo-200">${escHtml(s.name || 'Student')} • ${list.length} receipt</p>
+            </div>
+            <button type="button" id="rcpvClose" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-lg leading-none">✕</button>
+          </div>
+          <div id="rcpvWrap" class="overflow-auto bg-slate-200 p-2 flex-1"><div id="rcpvScale" style="transform-origin:top left;"><iframe id="rcpvFrame" style="width:794px;border:0;background:#fff;display:block;"></iframe></div></div>
+          <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <button type="button" id="rcpvCancel" class="px-4 py-2 text-xs font-bold rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">Close</button>
+            <div class="flex items-center gap-2 flex-wrap">
+              ${blobUrl ? `<a id="rcpvTab" href="${blobUrl}" target="_blank" rel="noopener" class="px-3.5 py-2 text-xs font-bold rounded-xl bg-white border border-slate-300 text-slate-800 hover:bg-slate-100">Nayi Tab me kholein</a>` : ''}
+              <button type="button" id="rcpvPrint" class="px-5 py-2 text-xs font-bold rounded-xl bg-[#342670] hover:bg-[#261b54] text-white transition active:scale-95">Print / Save PDF</button>
+            </div>
+          </div>
+        </div>`;
+      document.body.appendChild(ov);
+
+      const frame = ov.querySelector('#rcpvFrame');
+      const scaleBox = ov.querySelector('#rcpvScale');
+      const fitFrame = () => {
+        const avail = Math.max(260, ov.querySelector('#rcpvWrap').clientWidth - 16);
+        const sc = Math.min(1, avail / 794);
+        const h = Math.max(560, (frame.contentDocument?.documentElement?.scrollHeight || 560));
+        frame.style.height = h + 'px';
+        scaleBox.style.transform = `scale(${sc})`;
+        scaleBox.style.width = '794px';
+        scaleBox.parentElement.style.height = (h * sc) + 'px';
+        scaleBox.parentElement.style.width = (794 * sc) + 'px';
+      };
+      frame.addEventListener('load', fitFrame);
+      frame.srcdoc = html;
+      setTimeout(fitFrame, 400);
+
+      const close = () => { ov.remove(); if (blobUrl) setTimeout(() => URL.revokeObjectURL(blobUrl), 60000); };
+      ov.querySelector('#rcpvClose').addEventListener('click', close);
+      ov.querySelector('#rcpvCancel').addEventListener('click', close);
+      ov.querySelector('#rcpvPrint').addEventListener('click', () => {
+        try { frame.contentWindow.focus(); frame.contentWindow.print(); }
+        catch (e) { showToast('Print nahi ho paya — "Nayi Tab me kholein" try karein'); }
+      });
+    }
+
+    function openPrintReceiptPicker() {
+      const c = receiptWaCtx;
+      if (!c) { window.print(); return; }
+      const pays = c.payRows;
+      if (pays.length <= 1) { printReceiptsInFormat(c.s, pays); return; }
+
+      let ov = document.getElementById('printReceiptPicker');
+      if (ov) ov.remove();
+      ov = document.createElement('div');
+      ov.id = 'printReceiptPicker';
+      ov.className = 'fixed inset-0 z-[95] flex items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4';
+      ov.innerHTML = `
+        <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+          <div class="px-5 py-4 bg-[#342670] text-white">
+            <h3 class="text-base font-extrabold">Print / PDF Receipt</h3>
+            <p class="text-[11px] text-indigo-200">${escHtml(c.s.name || 'Student')} • Konsi receipt print karni hai?</p>
+          </div>
+          <div id="prPickList" class="p-3 space-y-2 overflow-y-auto"></div>
+          <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+            <button type="button" id="prPickCancel" class="px-4 py-2 text-xs font-bold rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">Cancel</button>
+          </div>
+        </div>`;
+      document.body.appendChild(ov);
+      const list = ov.querySelector('#prPickList');
+      pays.forEach(p => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white hover:bg-indigo-50 hover:border-indigo-300 text-left transition active:scale-[0.99]';
+        b.innerHTML = `<div><p class="text-sm font-extrabold text-[#342670]">#${escHtml(p.recipeNo || c.s.lastReceiptNo || '-')}</p><p class="text-[11px] text-slate-500">Inst ${escHtml(p.inst || '-')} • ${escHtml(p.mode || 'Cash')} • ${escHtml(p.date || '-')}</p></div><span class="text-sm font-extrabold text-emerald-700">${formatINR(p.amount)}</span>`;
+        b.addEventListener('click', () => { ov.remove(); printReceiptsInFormat(c.s, [p]); });
+        list.appendChild(b);
+      });
+      const all = document.createElement('button');
+      all.type = 'button';
+      all.className = 'w-full px-3.5 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition';
+      all.textContent = 'Saari receipts (alag-alag page)';
+      all.addEventListener('click', () => { ov.remove(); printReceiptsInFormat(c.s, pays); });
+      list.appendChild(all);
+      ov.querySelector('#prPickCancel').addEventListener('click', () => ov.remove());
+      ov.addEventListener('click', (e) => { if (e.target === ov) ov.remove(); });
+    }
+
+    document.getElementById('btnPrintReceipt')?.addEventListener('click', openPrintReceiptPicker);
+
+    // Receipt Excel Desk (Excel-like Grid + Copy/Paste + Auto-Sync to Students)
+    function getReceiptRowsSource() {
+      if (receipts.length > 0) {
+        return receipts.map(r => ({
+          recipeNo: r.recipeNo || '',
+          grNo: r.grNo || '',
+          name: r.name || '',
+          mobile: r.mobile || '',
+          amount: Number(r.amount) || 0,
+          modePayment: r.modePayment || 'Cash',
+          date: r.date || todayISO()
+        }));
+      }
+      return students.flatMap(s => {
+        const pays = Array.isArray(s.payments) ? s.payments : [];
+        return pays.map(p => ({
+          recipeNo: p.recipeNo || s.lastReceiptNo || '',
+          grNo: s.grNo || '',
+          name: s.name || '',
+          mobile: s.mobile || '',
+          amount: Number(p.amount) || 0,
+          modePayment: p.mode || 'Cash',
+          date: p.date || todayISO()
+        }));
+      });
+    }
+
+    function updateRecExcelTotalHint() {
+      let total = 0;
+      document.querySelectorAll('#receiptExcelTbody input[data-col="amount"]').forEach(inp => {
+        total += Number(inp.value || 0);
+      });
+      const el = document.getElementById('recExcelTotalHint');
+      if (el) el.textContent = `Total: ${formatINR(total)}`;
+    }
+
+    function createReceiptExcelRow(r = {}) {
+      const tr = document.createElement('tr');
+      tr.className = 'hover:bg-emerald-50/40';
+      const dateVal = String(r.date || todayISO()).trim();
+      const modeVal = String(r.modePayment || 'Cash').trim();
+      const isBank = modeVal.toLowerCase().includes('bank') || modeVal.toLowerCase().includes('upi');
+
+      tr.innerHTML = `
+        <td class="border border-slate-200 px-2 py-1 text-center text-slate-400 font-semibold rec-row-num">1</td>
+        <td class="border border-slate-200 p-0">
+          <input data-col="recipeNo" type="text" value="${String(r.recipeNo || '').replace(/"/g, '&quot;')}" placeholder="14"
+            class="w-full px-2.5 py-2 text-xs font-bold text-[#342670] bg-transparent outline-none focus:bg-indigo-50" />
+        </td>
+        <td class="border border-slate-200 p-0">
+          <input data-col="grNo" type="text" value="${String(r.grNo || '').replace(/"/g, '&quot;')}" placeholder="101"
+            class="w-full px-2.5 py-2 text-xs font-semibold text-slate-800 bg-transparent outline-none focus:bg-indigo-50" />
+        </td>
+        <td class="border border-slate-200 p-0">
+          <input data-col="name" type="text" value="${String(r.name || '').replace(/"/g, '&quot;')}" placeholder="Student Name"
+            class="w-full px-2.5 py-2 text-xs font-semibold text-slate-900 bg-transparent outline-none focus:bg-indigo-50" />
+        </td>
+        <td class="border border-slate-200 p-0">
+          <input data-col="mobile" type="text" value="${String(r.mobile || '').replace(/"/g, '&quot;')}" placeholder="Mobile"
+            class="w-full px-2.5 py-2 text-xs text-slate-700 bg-transparent outline-none focus:bg-indigo-50" />
+        </td>
+        <td class="border border-slate-200 p-0">
+          <input data-col="amount" type="number" min="0" value="${r.amount !== undefined && r.amount !== '' ? r.amount : ''}" placeholder="0"
+            class="w-full px-2.5 py-2 text-xs font-bold text-emerald-700 bg-transparent outline-none focus:bg-indigo-50" />
+        </td>
+        <td class="border border-slate-200 p-0">
+          <select data-col="modePayment" class="w-full px-2 py-2 text-xs font-semibold text-slate-800 bg-transparent outline-none focus:bg-indigo-50">
+            <option value="Cash" ${!isBank ? 'selected' : ''}>Cash</option>
+            <option value="Bank" ${isBank ? 'selected' : ''}>Bank</option>
+          </select>
+        </td>
+        <td class="border border-slate-200 p-0">
+          <input data-col="date" type="date" value="${dateVal}"
+            class="w-full px-2 py-1.5 text-xs text-slate-700 bg-transparent outline-none focus:bg-indigo-50" />
+        </td>
+        <td class="border border-slate-200 px-1 py-1 text-center">
+          <button type="button" data-del-rec-row class="px-2 py-1 text-xs font-bold rounded-lg text-rose-600 hover:bg-rose-50 transition">×</button>
+        </td>
+      `;
+
+      const grInp = tr.querySelector('input[data-col="grNo"]');
+      const syncStudentByGr = () => {
+        const gv = String(grInp?.value || '').trim();
+        if (!gv) return;
+        const stu = students.find(s => String(s.grNo || '').trim() === gv);
+        if (stu) {
+          const nameInp = tr.querySelector('input[data-col="name"]');
+          const mobInp = tr.querySelector('input[data-col="mobile"]');
+          if (nameInp) nameInp.value = stu.name || '';
+          if (mobInp) mobInp.value = stu.mobile || '';
+        }
+      };
+      grInp?.addEventListener('input', syncStudentByGr);
+      grInp?.addEventListener('change', syncStudentByGr);
+      grInp?.addEventListener('blur', syncStudentByGr);
+
+      tr.querySelector('input[data-col="amount"]')?.addEventListener('input', updateRecExcelTotalHint);
+      tr.querySelector('[data-del-rec-row]')?.addEventListener('click', () => {
+        tr.remove();
+        renumberReceiptExcelRows();
+        updateRecExcelTotalHint();
+      });
+
+      return tr;
+    }
+
+    function renumberReceiptExcelRows() {
+      document.querySelectorAll('#receiptExcelTbody .rec-row-num').forEach((cell, i) => {
+        cell.textContent = i + 1;
+      });
+    }
+
+    function renderReceiptExcelTable(rows) {
+      const tbody = document.getElementById('receiptExcelTbody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+      if (!rows || rows.length === 0) {
+        tbody.appendChild(createReceiptExcelRow({ recipeNo: getNextReceiptNo() || '14', modePayment: 'Cash' }));
+      } else {
+        rows.forEach(r => tbody.appendChild(createReceiptExcelRow(r)));
+      }
+      renumberReceiptExcelRows();
+      updateRecExcelTotalHint();
+    }
+
+    function collectReceiptExcelRows() {
+      const out = [];
+      document.querySelectorAll('#receiptExcelTbody tr').forEach((tr, idx) => {
+        const recipeNo = String(tr.querySelector('[data-col="recipeNo"]')?.value || '').trim();
+        const grNo = String(tr.querySelector('[data-col="grNo"]')?.value || '').trim();
+        const name = String(tr.querySelector('[data-col="name"]')?.value || '').trim();
+        const mobile = String(tr.querySelector('[data-col="mobile"]')?.value || '').trim();
+        const amount = Number(tr.querySelector('[data-col="amount"]')?.value || 0);
+        const modePayment = String(tr.querySelector('[data-col="modePayment"]')?.value || 'Cash').trim() || 'Cash';
+        const date = String(tr.querySelector('[data-col="date"]')?.value || '').trim() || todayISO();
+        if (!recipeNo && !grNo && !name && amount <= 0) return;
+        out.push({
+          id: 'r_' + (recipeNo || String(idx + 1)).replace(/\W/g, '') + '_' + Date.now() + '_' + idx,
+          recipeNo: recipeNo || getNextReceiptNo() || String(idx + 1),
+          grNo,
+          name,
+          mobile,
+          amount,
+          modePayment,
+          date
+        });
+      });
+      return out;
+    }
+
+    function buildReceiptsFormatText() {
+      const header = 'Recipe no\tGr\tname\tmobile\tamount\tmode payment\tdate';
+      const rows = collectReceiptExcelRows();
+      if (rows.length === 0) return header;
+      const lines = rows.map(r => [r.recipeNo, r.grNo, r.name, r.mobile, r.amount, r.modePayment, r.date].join('\t'));
+      return `${header}\n${lines.join('\n')}`;
+    }
+
+    function openReceiptFormatDesk() {
+      renderReceiptExcelTable(getReceiptRowsSource());
+      openModal('receiptFormatModal');
+    }
+
+    // Paste multi-row TSV directly from Excel into the table
+    document.getElementById('receiptExcelTbody')?.addEventListener('paste', (e) => {
+      const clip = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+      if (!clip.includes('\t') && !clip.includes('\n')) return;
+      e.preventDefault();
+      const lines = clip.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const tbody = document.getElementById('receiptExcelTbody');
+      if (!tbody || lines.length === 0) return;
+
+      lines.forEach((line, idx) => {
+        const cols = line.includes('\t') ? line.split('\t') : line.split(',');
+        const c0 = String(cols[0] || '').trim();
+        const c1 = String(cols[1] || '').trim();
+        if (idx === 0 && /recipe\s*no|receipt\s*no/i.test(c0) && /^gr$/i.test(c1)) return;
+        const grVal = c1;
+        const stu = grVal ? students.find(s => String(s.grNo || '').trim() === grVal) : null;
+        tbody.appendChild(createReceiptExcelRow({
+          recipeNo: c0,
+          grNo: grVal,
+          name: String(cols[2] || '').trim() || (stu?.name || ''),
+          mobile: String(cols[3] || '').trim() || (stu?.mobile || ''),
+          amount: Number(String(cols[4] || '').replace(/[^0-9.]/g, '') || 0),
+          modePayment: String(cols[5] || '').trim() || 'Cash',
+          date: String(cols[6] || '').trim() || todayISO()
+        }));
+      });
+      renumberReceiptExcelRows();
+      updateRecExcelTotalHint();
+      showToast('Excel rows pasted ✓');
+    });
+
+    document.getElementById('hubBtnRecFormat')?.addEventListener('click', () => {
+      closeModal('impExpHubModal');
+      openReceiptFormatDesk();
+    });
+    document.getElementById('btnAddRecRow')?.addEventListener('click', () => {
+      const tbody = document.getElementById('receiptExcelTbody');
+      const existingRows = collectReceiptExcelRows();
+      let maxNo = lastReceiptNo;
+      existingRows.forEach(r => {
+        const n = parseInt(String(r.recipeNo || '').replace(/\D/g, ''), 10);
+        if (!Number.isNaN(n) && n > maxNo) maxNo = n;
+      });
+      tbody?.appendChild(createReceiptExcelRow({
+        recipeNo: maxNo > 0 ? String(maxNo + 1) : '',
+        modePayment: 'Cash',
+        date: todayISO()
+      }));
+      renumberReceiptExcelRows();
+    });
+    document.getElementById('btnLoadRecFormat')?.addEventListener('click', () => {
+      renderReceiptExcelTable(getReceiptRowsSource());
+      showToast('Saved receipts loaded ✓');
+    });
+    document.getElementById('btnCopyRecFormat')?.addEventListener('click', async () => {
+      const text = buildReceiptsFormatText();
+      const ok = await copyTextToClipboard(text);
+      showToast(ok ? 'Excel format copied ✓' : 'Copy failed');
+    });
+    document.getElementById('btnCloseRecFormatModal')?.addEventListener('click', () => closeModal('receiptFormatModal'));
+    document.getElementById('btnCancelRecFormat')?.addEventListener('click', () => closeModal('receiptFormatModal'));
+    document.getElementById('receiptFormatModal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'receiptFormatModal') closeModal('receiptFormatModal');
+    });
+
+    // Save & Sync Receipts back into Student Paid / Pending / Installments
+    let isSavingReceipts = false;
+    document.getElementById('btnSaveRecFormat')?.addEventListener('click', async () => {
+      if (isSavingReceipts) return;
+      isSavingReceipts = true;
+      const saveBtn = document.getElementById('btnSaveRecFormat');
+      if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'Syncing...'; }
+
+      try {
+        const parsed = collectReceiptExcelRows();
+        const oldIds = receipts.map(r => r.id);
+
+        const normGr = (v) => String(v || '').trim().replace(/^0+/, '') || String(v || '').trim();
+        const matchStu = (r) => {
+          const rg = normGr(r.grNo);
+          if (rg) {
+            const byGr = students.find(s => normGr(s.grNo) === rg);
+            if (byGr) return byGr;
+          }
+          const rn = String(r.name || '').trim().toLowerCase();
+          if (rn) return students.find(s => String(s.name || '').trim().toLowerCase() === rn);
+          return null;
+        };
+
+        // Enrich missing gr/name/mobile from students without overwriting with receiptNo
+        parsed.forEach(r => {
+          const stu = matchStu(r);
+          if (stu) {
+            if (!r.grNo) r.grNo = String(stu.grNo || '').trim();
+            if (!r.name) r.name = String(stu.name || '').trim();
+            if (!r.mobile) r.mobile = String(stu.mobile || '').trim();
+          }
+        });
+
+        const affectedIds = new Set();
+        receipts.forEach(r => { const s = matchStu(r); if (s) affectedIds.add(s.id); });
+        parsed.forEach(r => { const s = matchStu(r); if (s) affectedIds.add(s.id); });
+
+        receipts = parsed;
+        const updatedStudents = [];
+
+        for (const sid of affectedIds) {
+          const stu = students.find(x => x.id === sid);
+          if (!stu) continue;
+          stu.paid1 = 0; stu.paid2 = 0; stu.paid3 = 0; stu.paid4 = 0;
+          stu.payments = [];
+
+          const stuReceipts = parsed.filter(r => matchStu(r)?.id === stu.id);
+
+          stuReceipts.forEach(r => {
+            if (r.mobile && String(r.mobile).trim()) stu.mobile = String(r.mobile).trim();
+            let remaining = Number(r.amount) || 0;
+            if (remaining <= 0) return;
+            for (const idx of [1, 2, 3, 4]) {
+              if (remaining <= 0) break;
+              const fee = Number(stu['inst' + idx]) || 0;
+              const curPaid = Number(stu['paid' + idx]) || 0;
+              const due = Math.max(0, fee - curPaid);
+              if (due > 0) {
+                const applied = Math.min(due, remaining);
+                stu['paid' + idx] = curPaid + applied;
+                stu.payments.push({
+                  inst: idx,
+                  amount: applied,
+                  mode: r.modePayment || 'Cash',
+                  date: r.date || todayISO(),
+                  recipeNo: r.recipeNo || ''
+                });
+                remaining -= applied;
+              }
+            }
+            if (remaining > 0) {
+              stu['paid4'] = (Number(stu['paid4']) || 0) + remaining;
+              stu.payments.push({
+                inst: 4,
+                amount: remaining,
+                mode: r.modePayment || 'Cash',
+                date: r.date || todayISO(),
+                recipeNo: r.recipeNo || ''
+              });
+            }
+            stu.lastReceiptNo = r.recipeNo || stu.lastReceiptNo || '';
+          });
+
+          updatedStudents.push(stu);
+        }
+
+        for (const r of parsed) {
+          await syncLastReceiptNoIfNumeric(r.recipeNo);
+        }
+
+        persistLocal();
+        renderAll();
+
+        if (activeStudentId && affectedIds.has(activeStudentId)) {
+          const activeStu = students.find(x => x.id === activeStudentId);
+          if (activeStu && !document.getElementById('receiptModal')?.classList.contains('hidden')) {
+            openReceiptModal(activeStu);
+          }
+        }
+
+        if (isCloudReady && db) {
+          try {
+            const batch = db.batch();
+            oldIds.forEach(oid => {
+              if (oid) batch.delete(db.collection('receipts').doc(oid));
+            });
+            parsed.forEach(r => {
+              batch.set(db.collection('receipts').doc(r.id), r);
+            });
+            updatedStudents.forEach(stu => {
+              batch.set(db.collection('students').doc(stu.id), {
+                paid1: stu.paid1,
+                paid2: stu.paid2,
+                paid3: stu.paid3,
+                paid4: stu.paid4,
+                payments: stu.payments,
+                mobile: stu.mobile,
+                lastReceiptNo: stu.lastReceiptNo
+              }, { merge: true });
+            });
+            await batch.commit();
+          } catch (err) {
+            for (const oid of oldIds) {
+              await db.collection('receipts').doc(oid).delete().catch(() => {});
+            }
+            for (const r of parsed) {
+              await db.collection('receipts').doc(r.id).set(r).catch(() => {});
+            }
+            for (const stu of updatedStudents) {
+              await db.collection('students').doc(stu.id).set({
+                paid1: stu.paid1,
+                paid2: stu.paid2,
+                paid3: stu.paid3,
+                paid4: stu.paid4,
+                payments: stu.payments,
+                mobile: stu.mobile,
+                lastReceiptNo: stu.lastReceiptNo
+              }, { merge: true }).catch(() => {});
+            }
+          }
+        }
+
+        closeModal('receiptFormatModal');
+        showToast(`${parsed.length} receipt(s) saved & ${updatedStudents.length} student(s) updated ✓`);
+      } finally {
+        isSavingReceipts = false;
+        if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Update & Sync Students'; }
+      }
+    });
+
+    // Receipt Excel Export / Import / Sample (with date)
+    function exportReceiptsExcel() {
+      const rows = getReceiptRowsSource().map(r => ({
+        'Recipe no': r.recipeNo || '',
+        'Gr': r.grNo || '',
+        'name': r.name || '',
+        'mobile': r.mobile || '',
+        'amount': Number(r.amount) || 0,
+        'mode payment': r.modePayment || 'Cash',
+        'date': r.date || todayISO()
+      }));
+      if (rows.length === 0) { showToast('Export karne ke liye koi receipt nahi hai'); return; }
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Receipts');
+      XLSX.writeFile(wb, 'Athenas_Receipts.xlsx');
+      showToast('Receipts Excel download ho gayi ✓');
+    }
+
+    function downloadReceiptSample() {
+      const sample = [
+        { 'Recipe no': '14', 'Gr': '101', 'name': '', 'mobile': '', 'amount': 1000, 'mode payment': 'Cash', 'date': todayISO() }
+      ];
+      const ws = XLSX.utils.json_to_sheet(sample);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Sample_Receipts');
+      XLSX.writeFile(wb, 'Sample_Receipts_Import.xlsx');
+      showToast('Receipt Sample Excel download ho gayi ✓');
+    }
+
+    document.getElementById('hubBtnRecExport')?.addEventListener('click', () => { closeModal('impExpHubModal'); exportReceiptsExcel(); });
+    document.getElementById('hubBtnRecSample')?.addEventListener('click', downloadReceiptSample);
+    document.getElementById('hubBtnRecImport')?.addEventListener('click', () => {
+      closeModal('impExpHubModal');
+      document.getElementById('receiptImportInput').value = '';
+      document.getElementById('receiptImportInput').click();
+    });
+
+    document.getElementById('receiptImportInput')?.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const wb = XLSX.read(ev.target.result, { type: 'array' });
+          const sheet = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+          const importedRows = [];
+          rows.forEach((r, idx) => {
+            const pick = (keys) => {
+              for (const k of keys) {
+                const match = Object.keys(r).find(rk => rk.trim().toLowerCase() === k.toLowerCase());
+                if (match !== undefined && r[match] !== '') return r[match];
+              }
+              return '';
+            };
+            const grVal = String(pick(['Gr', 'GR', 'GR No', 'grNo'])).trim();
+            const nameRaw = String(pick(['name', 'Name', 'Student Name'])).trim();
+            if (!grVal && !nameRaw) return;
+            const stu = students.find(s =>
+              (grVal && String(s.grNo || '').trim() === grVal) ||
+              (!grVal && nameRaw && String(s.name || '').trim().toLowerCase() === nameRaw.toLowerCase())
+            );
+            const recNo = String(pick(['Recipe no', 'Receipt no', 'Receipt No', 'recipeNo'])).trim() || getNextReceiptNo() || String(idx + 1);
+            const amtRaw = Number(String(pick(['amount', 'Amount']) || 0).replace(/[^0-9.]/g, '') || 0);
+            const amtVal = amtRaw > 0 ? amtRaw : (stu ? getStudentTotals(stu).pending : 0);
+            const modeVal = String(pick(['mode payment', 'Mode Payment', 'Payment Mode', 'mode'])).trim() || 'Cash';
+            const dateVal = String(pick(['date', 'Date'])).trim() || todayISO();
+            importedRows.push({
+              id: 'r_' + recNo.replace(/\W/g, '') + '_' + idx,
+              recipeNo: recNo,
+              grNo: grVal || (stu?.grNo || ''),
+              name: stu?.name || nameRaw || 'Student',
+              mobile: stu?.mobile || String(pick(['mobile', 'Mobile', 'Mobile No'])).trim(),
+              amount: amtVal,
+              modePayment: modeVal,
+              date: dateVal
+            });
+          });
+          if (importedRows.length === 0) { showToast('No valid rows in Receipt Excel'); return; }
+          renderReceiptExcelTable(importedRows);
+          openModal('receiptFormatModal');
+          showToast(`${importedRows.length} row(s) loaded — click Update & Sync Students ✓`);
+        } catch (err) {
+          showToast('Receipt Excel read error');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    });
+
+    // Two-way Discount Amount (₹) <-> Percent (%) Auto-Calculator
+    function getAddFormGross() {
+      const f = document.getElementById('addStudentForm');
+      if (!f) return 0;
+      return [1, 2, 3, 4].reduce((sum, i) => sum + (Number(f['inst' + i]?.value) || 0), 0);
+    }
+    function updateAddDiscountHint() {
+      const f = document.getElementById('addStudentForm');
+      const hint = document.getElementById('addDiscountNetHint');
+      if (!f || !hint) return;
+      const gross = getAddFormGross();
+      const dAmt = Math.min(gross, Math.max(0, Number(f.discountAmount?.value) || 0));
+      const dPct = gross > 0 ? Number(((dAmt / gross) * 100).toFixed(2)) : 0;
+      const ex = Math.max(0, Number(f.extraAmount?.value) || 0);
+      const net = Math.max(0, gross - dAmt) + ex;
+      const totalEl = document.getElementById('addTotalFeeDisplay');
+      if (totalEl) totalEl.textContent = formatINR(gross);
+      hint.textContent = `Total Fees: ${formatINR(gross)} • Discount: ${formatINR(dAmt)} (${dPct}%)${ex > 0 ? ' • Extra: ' + formatINR(ex) : ''} • Net Fee: ${formatINR(net)} (Last installment se minus)`;
+    }
+    document.getElementById('addDiscountAmt')?.addEventListener('input', () => {
+      const f = document.getElementById('addStudentForm');
+      const gross = getAddFormGross();
+      const amt = Math.min(gross, Math.max(0, Number(f.discountAmount.value) || 0));
+      f.discountPercent.value = gross > 0 ? Number(((amt / gross) * 100).toFixed(2)) : 0;
+      updateAddDiscountHint();
+    });
+    document.getElementById('addDiscountPct')?.addEventListener('input', () => {
+      const f = document.getElementById('addStudentForm');
+      const gross = getAddFormGross();
+      const pct = Math.min(100, Math.max(0, Number(f.discountPercent.value) || 0));
+      f.discountAmount.value = Math.round((gross * pct) / 100);
+      updateAddDiscountHint();
+    });
+    // Naya student: Std + Board dalte hi Fee Structure Desk se fees auto-fill
+    function autoFillFeesFromStructure() {
+      if (editingStudentId) return;
+      const f = document.getElementById('addStudentForm');
+      if (!f) return;
+      const n = (v) => String(v || '').trim().toLowerCase().replace(/^(\d+)\s*(st|nd|rd|th)$/, '$1');
+      const std = n(f.std.value);
+      if (!std) return;
+      const board = String(f.desk.value || 'GSEB').toUpperCase();
+      const m = feeStructures.find(r => n(r.std) === std && String(r.board).toUpperCase() === board)
+        || feeStructures.find(r => n(r.std) === std);
+      if (!m) return;
+      f.inst1.value = Number(m.inst1) || 0;
+      f.inst2.value = Number(m.inst2) || 0;
+      f.inst3.value = Number(m.inst3) || 0;
+      f.inst4.value = Number(m.inst4) || 0;
+      const gross = getAddFormGross();
+      const pct = Number(f.discountPercent.value) || 0;
+      if (pct > 0) f.discountAmount.value = Math.round((gross * pct) / 100);
+      updateAddDiscountHint();
+    }
+    document.querySelector('#addStudentForm input[name="std"]')?.addEventListener('input', autoFillFeesFromStructure);
+    document.querySelector('#addStudentForm select[name="desk"]')?.addEventListener('change', autoFillFeesFromStructure);
+
+    document.getElementById('addExtraAmt')?.addEventListener('input', updateAddDiscountHint);
+    ['inst1', 'inst2', 'inst3', 'inst4', 'cnt1', 'cnt2', 'cnt3', 'cnt4'].forEach(nm => {
+      const isChk = nm.startsWith('cnt');
+      document.querySelector(`#addStudentForm input[name="${nm}"]`)?.addEventListener(isChk ? 'change' : 'input', () => {
+        const f = document.getElementById('addStudentForm');
+        const gross = getAddFormGross();
+        const pct = Number(f.discountPercent.value) || 0;
+        const amt = Number(f.discountAmount.value) || 0;
+        if (pct > 0) {
+          f.discountAmount.value = Math.round((gross * pct) / 100);
+        } else if (amt > 0 && gross > 0) {
+          f.discountPercent.value = Number(((Math.min(amt, gross) / gross) * 100).toFixed(2));
+        }
+        updateAddDiscountHint();
+      });
+    });
+
+    // Std-wise Fee Structure Desk (Board + Std -> inst1..inst4 auto-apply)
+    const LS_FEE_STRUCT = 'classfees_fee_structure_v1';
+    let feeStructures = [];
+    try { feeStructures = JSON.parse(localStorage.getItem(LS_FEE_STRUCT) || '[]'); } catch (e) { feeStructures = []; }
+
+    function createFeeStructRow(row = {}) {
+      const tr = document.createElement('tr');
+      tr.className = 'hover:bg-indigo-50/40';
+      const boardVal = String(row.board || 'GSEB').toUpperCase();
+      tr.innerHTML = `
+        <td class="border border-slate-200 p-0">
+          <select data-fcol="board" class="w-full px-2 py-2 text-xs font-bold text-slate-800 bg-transparent outline-none">
+            <option value="GSEB" ${boardVal === 'GSEB' ? 'selected' : ''}>GSEB</option>
+            <option value="CBSE" ${boardVal === 'CBSE' ? 'selected' : ''}>CBSE</option>
+            <option value="ICSE" ${boardVal === 'ICSE' ? 'selected' : ''}>ICSE</option>
+          </select>
+        </td>
+        <td class="border border-slate-200 p-0">
+          <input data-fcol="std" type="text" value="${String(row.std || '').replace(/"/g, '&quot;')}" placeholder="e.g. 10"
+            class="w-full px-2.5 py-2 text-xs font-bold text-[#342670] bg-transparent outline-none focus:bg-indigo-50" />
+        </td>
+        <td class="border border-slate-200 p-0"><input data-fcol="inst1" type="number" min="0" value="${Number(row.inst1) || 0}" class="w-full px-2.5 py-2 text-xs font-semibold bg-transparent outline-none focus:bg-indigo-50" /></td>
+        <td class="border border-slate-200 p-0"><input data-fcol="inst2" type="number" min="0" value="${Number(row.inst2) || 0}" class="w-full px-2.5 py-2 text-xs font-semibold bg-transparent outline-none focus:bg-indigo-50" /></td>
+        <td class="border border-slate-200 p-0"><input data-fcol="inst3" type="number" min="0" value="${Number(row.inst3) || 0}" class="w-full px-2.5 py-2 text-xs font-semibold bg-transparent outline-none focus:bg-indigo-50" /></td>
+        <td class="border border-slate-200 p-0"><input data-fcol="inst4" type="number" min="0" value="${Number(row.inst4) || 0}" class="w-full px-2.5 py-2 text-xs font-semibold bg-transparent outline-none focus:bg-indigo-50" /></td>
+        <td data-ftotal class="border border-slate-200 px-2.5 py-2 text-xs font-extrabold text-[#342670] bg-indigo-50/50 whitespace-nowrap">₹0</td>
+        ${[2, 3, 4].map(n => `<td class="border border-slate-200 p-0 bg-amber-50/40"><input data-fcol="date${n}" type="date" value="${String(row['date' + n] || '')}" class="w-full px-2 py-2 text-xs font-semibold bg-transparent outline-none focus:bg-amber-100" /></td>`).join('')}
+        <td class="border border-slate-200 px-1 py-1 text-center">
+          <button type="button" data-del-fstruct class="px-2 py-1 text-xs font-bold rounded-lg text-rose-600 hover:bg-rose-50">×</button>
+        </td>
+      `;
+      tr.querySelector('[data-del-fstruct]')?.addEventListener('click', () => tr.remove());
+      updateFeeStructRowTotal(tr);
+      return tr;
+    }
+
+    function updateFeeStructRowTotal(tr) {
+      const sum = [1, 2, 3, 4].reduce((a, i) => a + (Number(tr.querySelector(`[data-fcol="inst${i}"]`)?.value) || 0), 0);
+      const el = tr.querySelector('[data-ftotal]');
+      if (el) el.textContent = formatINR(sum);
+    }
+
+    // Live total + Excel copy-paste support for the fee structure grid
+    (function setupFeeStructGrid() {
+      const tbody = document.getElementById('feeStructureTbody');
+      if (!tbody) return;
+      const COLS = ['board', 'std', 'inst1', 'inst2', 'inst3', 'inst4', 'date2', 'date3', 'date4'];
+
+      tbody.addEventListener('input', (e) => {
+        const tr = e.target.closest('tr');
+        if (tr && /^inst/.test(e.target.dataset.fcol || '')) updateFeeStructRowTotal(tr);
+      });
+
+      const toISODate = (v) => {
+        v = String(v || '').trim();
+        if (!v) return '';
+        let m = v.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);
+        if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+        m = v.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/);
+        if (m) {
+          const yr = m[3].length === 2 ? '20' + m[3] : m[3];
+          return `${yr}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+        }
+        return '';
+      };
+      const toNum = (v) => { const n = Number(String(v || '').replace(/[₹,\s]/g, '')); return isNaN(n) ? 0 : n; };
+
+      document.getElementById('feeStructureModal')?.addEventListener('paste', (e) => {
+        const target = e.target.closest('[data-fcol]');
+        const text = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+        if (!text) return;
+        if (target && !text.includes('\t') && !text.includes('\n') && target.type !== 'date') return; // single value: normal paste
+        e.preventDefault();
+        let grid = text.replace(/\r/g, '').split('\n').map(r => r.split('\t'));
+        while (grid.length && grid[grid.length - 1].every(c => String(c).trim() === '')) grid.pop();
+        if (!grid.length) return;
+
+        let startCol = target ? COLS.indexOf(target.dataset.fcol) : 0;
+        if (startCol < 0) startCol = 0;
+        let startTr = target ? target.closest('tr') : null;
+
+        // Header row (e.g. "Board  Std  1st Inst ...") ho to skip
+        if (grid.length > 1 && grid[0].every(c => isNaN(Number(String(c).replace(/[₹,\s]/g, ''))) || String(c).trim() === '') && /board|std|inst|fee/i.test(grid[0].join(' '))) {
+          grid.shift();
+        }
+
+        if (!startTr) {
+          // Cell select nahi hai: khaali rows hata kar naye rows neeche add honge
+          tbody.querySelectorAll('tr').forEach(r => {
+            const emptyStd = !String(r.querySelector('[data-fcol="std"]')?.value || '').trim();
+            const zero = [1, 2, 3, 4].every(i => !(Number(r.querySelector(`[data-fcol="inst${i}"]`)?.value) || 0));
+            if (emptyStd && zero) r.remove();
+          });
+          startTr = createFeeStructRow({ board: 'GSEB', std: '', inst1: 0, inst2: 0, inst3: 0, inst4: 0 });
+          tbody.appendChild(startTr);
+        }
+        let tr = startTr;
+        grid.forEach((cells, ri) => {
+          if (ri > 0) {
+            if (tr.nextElementSibling) tr = tr.nextElementSibling;
+            else { const nr = createFeeStructRow({ board: 'GSEB', std: '', inst1: 0, inst2: 0, inst3: 0, inst4: 0 }); tbody.appendChild(nr); tr = nr; }
+          }
+          cells.forEach((val, ci) => {
+            const col = COLS[startCol + ci];
+            if (!col) return;
+            const el = tr.querySelector(`[data-fcol="${col}"]`);
+            if (!el) return;
+            const v = String(val).trim();
+            if (col === 'board') {
+              const b = v.toUpperCase();
+              if (['GSEB', 'CBSE', 'ICSE'].includes(b)) el.value = b;
+            } else if (col === 'std') {
+              el.value = v;
+            } else if (/^inst/.test(col)) {
+              el.value = toNum(v);
+            } else {
+              el.value = toISODate(v);
+            }
+          });
+          updateFeeStructRowTotal(tr);
+        });
+        showToast(`${grid.length} row paste ho gayi ✓ — ab Save & Apply dabayein`);
+      });
+    })();
+
+    function openFeeStructureDesk() {
+      const tbody = document.getElementById('feeStructureTbody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+      if (feeStructures.length === 0) {
+        const stds = [...new Set(students.map(s => String(s.std || '').trim()).filter(Boolean))];
+        if (stds.length === 0) {
+          tbody.appendChild(createFeeStructRow({ board: 'GSEB', std: '10', inst1: 3000, inst2: 3000, inst3: 3000, inst4: 3000 }));
+        } else {
+          stds.forEach(st => tbody.appendChild(createFeeStructRow({ board: 'GSEB', std: st, inst1: 0, inst2: 0, inst3: 0, inst4: 0 })));
+        }
+      } else {
+        feeStructures.forEach(r => tbody.appendChild(createFeeStructRow(r)));
+      }
+      openModal('feeStructureModal');
+    }
+
+    document.getElementById('hubBtnFeeStructure')?.addEventListener('click', () => {
+      closeModal('impExpHubModal');
+      openFeeStructureDesk();
+    });
+    document.getElementById('btnAddFeeStructRow')?.addEventListener('click', () => {
+      document.getElementById('feeStructureTbody')?.appendChild(createFeeStructRow({ board: 'GSEB', std: '', inst1: 0, inst2: 0, inst3: 0, inst4: 0 }));
+    });
+    document.getElementById('btnLoadFeeStruct')?.addEventListener('click', () => {
+      openFeeStructureDesk();
+      showToast('Saved fee structure loaded ✓');
+    });
+    document.getElementById('btnCopyFeeStruct')?.addEventListener('click', async () => {
+      const header = 'Board\tStd\t1st Inst\t2nd Inst\t3rd Inst\t4th Inst\t2nd Pending Date\t3rd Pending Date\t4th Pending Date';
+      const lines = [];
+      document.querySelectorAll('#feeStructureTbody tr').forEach(tr => {
+        const g = (c) => String(tr.querySelector(`[data-fcol="${c}"]`)?.value || '').trim();
+        if (!g('std')) return;
+        lines.push([g('board'), g('std'), g('inst1'), g('inst2'), g('inst3'), g('inst4'), g('date2'), g('date3'), g('date4')].join('\t'));
+      });
+      const ok = await copyTextToClipboard(lines.length ? `${header}\n${lines.join('\n')}` : header);
+      showToast(ok ? 'Excel format copied ✓' : 'Copy failed');
+    });
+    document.getElementById('btnCloseFeeStructureModal')?.addEventListener('click', () => closeModal('feeStructureModal'));
+    document.getElementById('btnCancelFeeStructure')?.addEventListener('click', () => closeModal('feeStructureModal'));
+    document.getElementById('feeStructureModal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'feeStructureModal') closeModal('feeStructureModal');
+    });
+
+    document.getElementById('btnApplyFeeStructure')?.addEventListener('click', async () => {
+      const rows = [];
+      document.querySelectorAll('#feeStructureTbody tr').forEach(tr => {
+        const board = String(tr.querySelector('[data-fcol="board"]')?.value || 'GSEB').toUpperCase();
+        const std = String(tr.querySelector('[data-fcol="std"]')?.value || '').trim();
+        if (!std) return;
+        rows.push({
+          board,
+          std,
+          inst1: Number(tr.querySelector('[data-fcol="inst1"]')?.value || 0),
+          inst2: Number(tr.querySelector('[data-fcol="inst2"]')?.value || 0),
+          inst3: Number(tr.querySelector('[data-fcol="inst3"]')?.value || 0),
+          inst4: Number(tr.querySelector('[data-fcol="inst4"]')?.value || 0),
+          date2: tr.querySelector('[data-fcol="date2"]')?.value || '',
+          date3: tr.querySelector('[data-fcol="date3"]')?.value || '',
+          date4: tr.querySelector('[data-fcol="date4"]')?.value || ''
+        });
+      });
+
+      feeStructures = rows;
+      try { localStorage.setItem(LS_FEE_STRUCT, JSON.stringify(feeStructures)); } catch (e) {}
+
+      let updatedCount = 0;
+      const updatedStudents = [];
+      const normStd = (v) => String(v || '').trim().toLowerCase();
+
+      students.forEach(stu => {
+        const sStd = normStd(stu.std);
+        const sBoard = String(stu.desk || 'GSEB').trim().toUpperCase();
+        const match = rows.find(r => normStd(r.std) === sStd && r.board === sBoard) || rows.find(r => normStd(r.std) === sStd);
+        if (match) {
+          stu.inst1 = match.inst1;
+          stu.inst2 = match.inst2;
+          stu.inst3 = match.inst3;
+          stu.inst4 = match.inst4;
+          [2, 3, 4].forEach(n => {
+            const d = match['date' + n] || '';
+            stu['due' + n] = d;
+            if (d) stu['cnt' + n] = false; // date aane par auto pending me judegi
+          });
+          updatedCount++;
+          updatedStudents.push(stu);
+        }
+      });
+
+      persistLocal();
+      renderAll();
+
+      if (isCloudReady && db && updatedStudents.length > 0) {
+        try {
+          const batch = db.batch();
+          updatedStudents.forEach(stu => {
+            batch.set(db.collection('students').doc(stu.id), {
+              inst1: stu.inst1, inst2: stu.inst2, inst3: stu.inst3, inst4: stu.inst4,
+              due2: stu.due2 || '', due3: stu.due3 || '', due4: stu.due4 || '',
+              cnt1: stu.cnt1 !== false, cnt2: stu.cnt2 !== false, cnt3: stu.cnt3 !== false, cnt4: stu.cnt4 !== false
+            }, { merge: true });
+          });
+          await batch.commit();
+        } catch (err) {}
+      }
+
+      closeModal('feeStructureModal');
+      showToast(`Fee structure saved • ${updatedCount} student(s) updated ✓`);
     });
 
     initFirebase();

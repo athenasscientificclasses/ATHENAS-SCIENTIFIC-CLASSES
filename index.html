@@ -83,7 +83,12 @@
       .dash-stat-icon { width:40px; height:40px; border-radius:13px; }
       .dash-filter-panel { padding:15px; border-radius:17px; }
     }
-\n
+
+    /* LOGIN LOCK: login se pehle poora app (header + data) hide rahega */
+    body.app-locked { background:#07070c !important; overflow:hidden; }
+    body.app-locked > header,
+    body.app-locked > main { display:none !important; }
+    #loginModal { position:fixed; top:0; left:0; right:0; bottom:0; min-height:100vh; min-height:100dvh; }
     /* Compact search toolbar: keep the controls on one row and remove excess mobile height */
     .dash-filter-compact { padding:10px 12px; border-radius:15px; }
     .dash-filter-row { display:grid; grid-template-columns:minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap:10px; align-items:center; }
@@ -96,7 +101,6 @@
       .dash-filter-row .dash-search-input + svg { left:9px; }
       .dash-filter-row .dash-select { padding-left:6px; padding-right:3px; font-size:10px; height:40px; }
     }
-\n
     /* Keep student identity on the left and fee amounts on the right, including narrow phones. */
     .student-fee-row { min-width:0; }
     .student-fee-info { min-width:0; }
@@ -113,7 +117,6 @@
       .student-fee-pending { font-size:11px; }
       .student-fee-note { display:none; }
     }
-\n
     /* Keep the status badge immediately beside the student name; fee amounts stay in the right column. */
     .student-fee-name { flex:0 1 auto; min-width:0; }
     .student-fee-name-line > span { flex:0 0 auto; }
@@ -123,7 +126,6 @@
       .student-fee-name { flex:0 1 auto; }
       .student-fee-name-line { justify-content:flex-start; }
     }
-\n
     /* Match the requested student row: status badge immediately after name,
        payment figures fixed on the right (Paid above Pending). */
     .student-fee-row {
@@ -213,7 +215,6 @@
       display:grid;
       grid-template-columns:repeat(auto-fit, minmax(min(100%, 280px), 1fr));
     }
-\n
     /* Keep Admin summary cards side by side in one row on desktop and mobile. */
     .dash-summary-grid {
       display:grid !important;
@@ -264,7 +265,7 @@
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen pb-24">
+<body class="app-locked bg-slate-50 text-slate-800 min-h-screen pb-24">
 
   <!-- Top Navigation Header -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
@@ -1451,8 +1452,8 @@
     let db = null;
     let isCloudReady = false;
 
-    const openModal = (id) => document.getElementById(id)?.classList.remove('hidden');
-    const closeModal = (id) => document.getElementById(id)?.classList.add('hidden');
+    const openModal = (id) => { document.getElementById(id)?.classList.remove('hidden'); if (id === 'loginModal') document.body.classList.add('app-locked'); };
+    const closeModal = (id) => { document.getElementById(id)?.classList.add('hidden'); if (id === 'loginModal') document.body.classList.remove('app-locked'); };
     // Use the device's local calendar date (India users should not get a UTC day shift).
     const todayISO = () => {
       const now = new Date();

@@ -339,7 +339,6 @@
         </button>
         </div>
       </div>
-      </div>
     </div>
   </header>
 
@@ -701,6 +700,7 @@
           <p id="pbFilterInfo" class="text-[11px] text-slate-300">All Fee Credits &amp; Expense Debits with Running Balance</p>
         </div>
         <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="btnPbfClear" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-slate-700 hover:bg-rose-600 text-white transition active:scale-95">Clear Filters</button>
           <button type="button" id="btnDownloadPassbookExcel" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition active:scale-95">Download Excel</button>
           <button type="button" id="btnClosePassbookModal" class="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -731,13 +731,30 @@
         <table class="w-full text-xs border-collapse min-w-[760px]">
           <thead class="sticky top-0 z-10 bg-slate-100 text-slate-700 shadow-sm">
             <tr>
-              <th class="border-b border-slate-200 px-3 py-2.5 text-left font-bold whitespace-nowrap">Date</th>
-              <th class="border-b border-slate-200 px-3 py-2.5 text-left font-bold whitespace-nowrap">Receipt / Ref</th>
-              <th class="border-b border-slate-200 px-3 py-2.5 text-left font-bold">Particulars</th>
-              <th class="border-b border-slate-200 px-3 py-2.5 text-left font-bold whitespace-nowrap">Mode</th>
-              <th class="border-b border-slate-200 px-3 py-2.5 text-right font-bold text-emerald-700 whitespace-nowrap">Credit (In)</th>
-              <th class="border-b border-slate-200 px-3 py-2.5 text-right font-bold text-rose-600 whitespace-nowrap">Debit (Out)</th>
-              <th class="border-b border-slate-200 px-3 py-2.5 text-right font-bold text-slate-900 whitespace-nowrap">Balance</th>
+              <th class="border-b border-slate-200 px-3 py-2.5 text-left font-bold whitespace-nowrap ">
+                <span class="inline-flex items-center gap-1 justify-start">Date<button type="button" data-pbcol="date" title="Filter / Sort" class="pb-arrow inline-flex items-center justify-center w-5 h-5 rounded border border-slate-300 bg-white text-slate-600 hover:bg-slate-200 transition"><svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor"><path d="M5 7l5 6 5-6H5z"/></svg></button></span>
+              </th>
+              <th class="border-b border-slate-200 px-3 py-2.5 text-left font-bold whitespace-nowrap ">
+                <span class="inline-flex items-center gap-1 justify-start">Receipt / Ref<button type="button" data-pbcol="ref" title="Filter / Sort" class="pb-arrow inline-flex items-center justify-center w-5 h-5 rounded border border-slate-300 bg-white text-slate-600 hover:bg-slate-200 transition"><svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor"><path d="M5 7l5 6 5-6H5z"/></svg></button></span>
+              </th>
+              <th class="border-b border-slate-200 px-3 py-2.5 text-left font-bold whitespace-nowrap ">
+                <span class="inline-flex items-center gap-1 justify-start">GR No<button type="button" data-pbcol="gr" title="Filter / Sort" class="pb-arrow inline-flex items-center justify-center w-5 h-5 rounded border border-slate-300 bg-white text-slate-600 hover:bg-slate-200 transition"><svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor"><path d="M5 7l5 6 5-6H5z"/></svg></button></span>
+              </th>
+              <th class="border-b border-slate-200 px-3 py-2.5 text-left font-bold whitespace-nowrap ">
+                <span class="inline-flex items-center gap-1 justify-start">Particulars<button type="button" data-pbcol="particulars" title="Filter / Sort" class="pb-arrow inline-flex items-center justify-center w-5 h-5 rounded border border-slate-300 bg-white text-slate-600 hover:bg-slate-200 transition"><svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor"><path d="M5 7l5 6 5-6H5z"/></svg></button></span>
+              </th>
+              <th class="border-b border-slate-200 px-3 py-2.5 text-left font-bold whitespace-nowrap ">
+                <span class="inline-flex items-center gap-1 justify-start">Mode<button type="button" data-pbcol="mode" title="Filter / Sort" class="pb-arrow inline-flex items-center justify-center w-5 h-5 rounded border border-slate-300 bg-white text-slate-600 hover:bg-slate-200 transition"><svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor"><path d="M5 7l5 6 5-6H5z"/></svg></button></span>
+              </th>
+              <th class="border-b border-slate-200 px-3 py-2.5 text-right font-bold whitespace-nowrap text-emerald-700">
+                <span class="inline-flex items-center gap-1 justify-end">Credit (In)<button type="button" data-pbcol="credit" title="Filter / Sort" class="pb-arrow inline-flex items-center justify-center w-5 h-5 rounded border border-slate-300 bg-white text-slate-600 hover:bg-slate-200 transition"><svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor"><path d="M5 7l5 6 5-6H5z"/></svg></button></span>
+              </th>
+              <th class="border-b border-slate-200 px-3 py-2.5 text-right font-bold whitespace-nowrap text-rose-600">
+                <span class="inline-flex items-center gap-1 justify-end">Debit (Out)<button type="button" data-pbcol="debit" title="Filter / Sort" class="pb-arrow inline-flex items-center justify-center w-5 h-5 rounded border border-slate-300 bg-white text-slate-600 hover:bg-slate-200 transition"><svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor"><path d="M5 7l5 6 5-6H5z"/></svg></button></span>
+              </th>
+              <th class="border-b border-slate-200 px-3 py-2.5 text-right font-bold whitespace-nowrap text-slate-900">
+                <span class="inline-flex items-center gap-1 justify-end">Balance<button type="button" data-pbcol="balance" title="Filter / Sort" class="pb-arrow inline-flex items-center justify-center w-5 h-5 rounded border border-slate-300 bg-white text-slate-600 hover:bg-slate-200 transition"><svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor"><path d="M5 7l5 6 5-6H5z"/></svg></button></span>
+              </th>
             </tr>
           </thead>
           <tbody id="passbookTbody" class="divide-y divide-slate-100"></tbody>
@@ -1401,9 +1418,12 @@
           <div class="grid grid-cols-2 gap-2">
             <button type="button" id="btnCreateBackup" class="px-3 py-2.5 text-xs font-bold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white">Download Backup</button>
             <button type="button" id="btnChooseRestore" class="px-3 py-2.5 text-xs font-bold rounded-xl bg-slate-800 hover:bg-slate-900 text-white">Restore Backup</button>
+            <button type="button" id="btnVerifyBackup" class="col-span-2 px-3 py-2.5 text-xs font-bold rounded-xl bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-300">Test / Verify Backup File (koi data change nahi hoga)</button>
+            <button type="button" id="btnClearLocalData" class="col-span-2 px-3 py-2.5 text-xs font-bold rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300">Clear Local Data (sirf is device ka)</button>
           </div>
           <input id="backupRestoreFile" type="file" accept=".json,application/json" class="hidden" />
-          <p class="text-[10px] text-emerald-800">Restore karne se current app data replace hoga. Pehle current backup download kar lein.</p>
+          <input id="backupVerifyFile" type="file" accept=".json,application/json" class="hidden" />
+          <p class="text-[10px] text-emerald-800">Restore karne se current app data replace hoga. Restore se pehle app khud current data ka safety backup download kar deta hai.</p>
         </section>
       </div>
     </div>
@@ -2472,7 +2492,7 @@
       }
       if (!activeStudentId) return;
       const stu = students.find(x => x.id === activeStudentId);
-      if (!stu || !confirm(`${stu.name || 'Student'} ko delete karna hai?`)) return;
+      if (!stu || !(await appConfirm(`${stu.name || 'Student'} ko delete karna hai?`, 'Haan, Delete karo'))) return;
       students = students.filter(x => x.id !== activeStudentId);
       persistLocal();
       if (isCloudReady && db) {
@@ -2659,7 +2679,7 @@
       const dateKey = document.getElementById('attDateInput').value || todayISO();
       const stdFilter = document.getElementById('attStdFilter').value || 'ALL';
       const scopeText = stdFilter === 'ALL' ? 'selected date ke sabhi students' : `Std ${stdFilter} ke students`;
-      if (!window.confirm(`${dateKey} ki ${scopeText} ki attendance clear karni hai? Ye action undo nahi hoga.`)) return;
+      if (!(await appConfirm(`${dateKey} ki ${scopeText} ki attendance clear karni hai? Ye action undo nahi hoga.`, 'Haan, Clear karo'))) return;
 
       const dayMap = attendanceByDate[dateKey] || {};
       const targetIds = students
@@ -3020,6 +3040,111 @@
 
 
     // ===== ACCOUNT PASSBOOK (CREDIT / DEBIT / RUNNING BALANCE + EXCEL) =====
+    // ===== PASSBOOK: Excel-style column filter dropdowns =====
+    const PB_COLS = {
+      date:        { get: r => r.date, num: false, fmt: v => v },
+      ref:         { get: r => r.ref, num: false, fmt: v => v },
+      gr:          { get: r => r.gr, num: false, fmt: v => v },
+      particulars: { get: r => r.particulars, num: false, fmt: v => v },
+      mode:        { get: r => r.mode, num: false, fmt: v => v },
+      credit:      { get: r => (r.credit > 0 ? String(r.credit) : ''), num: true, fmt: v => v === '' ? '(Blank)' : formatINR(Number(v)) },
+      debit:       { get: r => (r.debit > 0 ? String(r.debit) : ''), num: true, fmt: v => v === '' ? '(Blank)' : formatINR(Number(v)) },
+      balance:     { get: r => String(r.balance), num: true, fmt: v => formatINR(Number(v)) }
+    };
+    let pbColSel = {};   // col -> Set(allowed values); col na ho to filter nahi
+    let pbSort = null;   // { col, dir }
+    let pbAllRows = [];  // column filter se pehle wali rows (dropdown list ke liye)
+
+    function closePbPop() {
+      document.getElementById('pbPop')?.remove();
+      document.removeEventListener('mousedown', pbPopOutside, true);
+      document.removeEventListener('touchstart', pbPopOutside, true);
+    }
+    function pbPopOutside(e) {
+      const pop = document.getElementById('pbPop');
+      if (pop && !pop.contains(e.target) && !e.target.closest('[data-pbcol]')) closePbPop();
+    }
+    function openPbPop(col, btn) {
+      closePbPop();
+      const def = PB_COLS[col];
+      const dateLike = col === 'date';
+      const vals = [...new Set(pbAllRows.map(def.get))];
+      vals.sort((x, y) => def.num ? Number(x || 0) - Number(y || 0) : String(x).localeCompare(String(y), undefined, { numeric: true }));
+      const sel = pbColSel[col] ? new Set(pbColSel[col]) : new Set(vals);
+      let shown = vals.slice();
+
+      const pop = document.createElement('div');
+      pop.id = 'pbPop';
+      pop.className = 'fixed z-[90] w-64 bg-white rounded-xl shadow-2xl border border-slate-300 text-xs text-slate-800 overflow-hidden';
+      const lowHigh = (def.num || dateLike);
+      pop.innerHTML = `
+        <div class="p-1.5 border-b border-slate-200">
+          <button type="button" data-act="asc" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-100 font-semibold">↑ ${lowHigh ? 'Sort Low → High' : 'Sort A → Z'}</button>
+          <button type="button" data-act="desc" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-100 font-semibold">↓ ${lowHigh ? 'Sort High → Low' : 'Sort Z → A'}</button>
+        </div>
+        <div class="p-2 border-b border-slate-200">
+          <input type="text" data-act="search" placeholder="Search..." class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 outline-none focus:border-[#342670]" />
+        </div>
+        <label class="flex items-center gap-2 px-3 py-1.5 border-b border-slate-100 font-bold cursor-pointer">
+          <input type="checkbox" data-act="all" class="w-4 h-4 accent-[#342670]" /> <span>(Select All)</span>
+        </label>
+        <div data-role="list" class="max-h-48 overflow-y-auto px-1 py-1"></div>
+        <div class="flex items-center justify-between gap-2 p-2 border-t border-slate-200 bg-slate-50">
+          <button type="button" data-act="clear" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-rose-600 hover:bg-rose-50">Clear Filter</button>
+          <div class="flex gap-1.5">
+            <button type="button" data-act="cancel" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-white border border-slate-300 hover:bg-slate-100">Cancel</button>
+            <button type="button" data-act="ok" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-[#342670] text-white hover:bg-[#261b54]">OK</button>
+          </div>
+        </div>`;
+      document.body.appendChild(pop);
+
+      const listEl = pop.querySelector('[data-role="list"]');
+      const allCb = pop.querySelector('[data-act="all"]');
+      const syncAll = () => { allCb.checked = shown.length > 0 && shown.every(v => sel.has(v)); };
+      const drawList = () => {
+        const q = pop.querySelector('[data-act="search"]').value.trim().toLocaleLowerCase();
+        shown = vals.filter(v => !q || def.fmt(v).toLocaleLowerCase().includes(q) || String(v).toLocaleLowerCase().includes(q));
+        listEl.innerHTML = shown.length ? shown.map((v, i) => `
+          <label class="flex items-center gap-2 px-2 py-1 rounded-md hover:bg-slate-100 cursor-pointer">
+            <input type="checkbox" data-i="${i}" class="w-4 h-4 accent-[#342670] shrink-0" ${sel.has(v) ? 'checked' : ''} />
+            <span class="truncate">${escHtml(def.fmt(v))}</span>
+          </label>`).join('') : '<p class="px-3 py-3 text-center text-slate-400">No match</p>';
+        syncAll();
+      };
+      drawList();
+
+      pop.addEventListener('input', (e) => { if (e.target.dataset.act === 'search') drawList(); });
+      pop.addEventListener('change', (e) => {
+        if (e.target.dataset.act === 'all') {
+          shown.forEach(v => e.target.checked ? sel.add(v) : sel.delete(v));
+          drawList();
+        } else if (e.target.dataset.i !== undefined) {
+          const v = shown[Number(e.target.dataset.i)];
+          e.target.checked ? sel.add(v) : sel.delete(v);
+          syncAll();
+        }
+      });
+      pop.addEventListener('click', (e) => {
+        const act = e.target.closest('[data-act]')?.dataset.act;
+        if (act === 'asc' || act === 'desc') { pbSort = { col, dir: act }; closePbPop(); renderPassbookModal(); }
+        else if (act === 'clear') { delete pbColSel[col]; if (pbSort && pbSort.col === col) pbSort = null; closePbPop(); renderPassbookModal(); }
+        else if (act === 'cancel') closePbPop();
+        else if (act === 'ok') {
+          if (sel.size === vals.length) delete pbColSel[col]; else pbColSel[col] = sel;
+          closePbPop(); renderPassbookModal();
+        }
+      });
+
+      const r = btn.getBoundingClientRect();
+      const w = 256, h = pop.offsetHeight || 340;
+      pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px';
+      pop.style.top = Math.max(8, Math.min(r.bottom + 4, window.innerHeight - h - 8)) + 'px';
+      setTimeout(() => {
+        document.addEventListener('mousedown', pbPopOutside, true);
+        document.addEventListener('touchstart', pbPopOutside, true);
+      }, 0);
+    }
+
     function buildPassbookEntries() {
       const fromDate = String(document.getElementById('accFromDate')?.value || '').trim();
       const toDate = String(document.getElementById('accToDate')?.value || '').trim();
@@ -3049,10 +3174,13 @@
             sortDate: pDate || '9999-12-31',
             typeOrder: 0,
             ref: pRec ? `#${pRec}` : '-',
-            particulars: `${s.name || 'Student'} (GR: ${s.grNo || '-'}, Std: ${s.std || '-'}) • ${instText}`,
+            gr: String(s.grNo || '-'),
+            particulars: `${s.name || 'Student'} (Std: ${s.std || '-'}) • ${instText}`,
             mode: p.mode || 'Cash',
             credit: amt,
-            debit: 0
+            debit: 0,
+            recNo: pRec,
+            searchText: `${s.name || ''} ${s.grNo || ''} ${s.std || ''} ${s.mobile || ''} ${pRec} ${instText}`.toLocaleLowerCase()
           });
         });
       });
@@ -3067,10 +3195,13 @@
           sortDate: eDate || '9999-12-31',
           typeOrder: 1,
           ref: 'EXP',
+          gr: '-',
           particulars: `Expense: ${e.title || 'Kharch'}`,
           mode: e.mode || 'Cash',
           credit: 0,
-          debit: amt
+          debit: amt,
+          recNo: '',
+          searchText: `expense kharch ${e.title || ''} ${e.note || ''}`.toLocaleLowerCase()
         });
       });
 
@@ -3083,7 +3214,26 @@
         running += (r.credit - r.debit);
         r.balance = running;
       });
-      return { rows, totalCredit, totalDebit, closingBalance: running, fromDate, toDate, fromRec, toRec };
+      // ---- Excel-style column filters / sort (balance = asli ledger balance, rows sirf chhupti hain)
+      pbAllRows = rows.slice();
+      const colKeys = Object.keys(pbColSel);
+      let vis = colKeys.length
+        ? rows.filter(r => colKeys.every(c => !pbColSel[c] || pbColSel[c].has(PB_COLS[c].get(r))))
+        : rows.slice();
+      if (pbSort) {
+        const g = PB_COLS[pbSort.col];
+        vis.sort((x, y) => {
+          const a1 = g.get(x), b1 = g.get(y);
+          const c = g.num ? Number(a1 || 0) - Number(b1 || 0) : String(a1).localeCompare(String(b1), undefined, { numeric: true });
+          return pbSort.dir === 'asc' ? c : -c;
+        });
+      }
+      if (colKeys.length) {
+        totalCredit = vis.reduce((t, r) => t + r.credit, 0);
+        totalDebit = vis.reduce((t, r) => t + r.debit, 0);
+        running = totalCredit - totalDebit;
+      }
+      return { rows: vis, totalCredit, totalDebit, closingBalance: running, fromDate, toDate, fromRec, toRec };
     }
 
     function renderPassbookModal() {
@@ -3097,18 +3247,27 @@
       const parts = [];
       if (fromDate || toDate) parts.push(`Date: ${fromDate || 'Start'} to ${toDate || 'Today'}`);
       if (fromRec || toRec) parts.push(`Receipt: ${fromRec || 'Start'} to ${toRec || 'Latest'}`);
+      const pbCount = Object.keys(pbColSel).length;
+      if (pbCount) parts.push(`${pbCount} column filter${pbCount > 1 ? 's' : ''} active`);
       setTxt('pbFilterInfo', parts.length ? parts.join(' • ') : 'All Fee Credits & Expense Debits with Running Balance');
 
+      document.querySelectorAll('#passbookModal [data-pbcol]').forEach(btn => {
+        const c = btn.dataset.pbcol;
+        const on = !!pbColSel[c] || (pbSort && pbSort.col === c);
+        btn.className = 'pb-arrow inline-flex items-center justify-center w-5 h-5 rounded border transition ' +
+          (on ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-200');
+      });
       const tbody = document.getElementById('passbookTbody');
       if (!tbody) return;
       if (rows.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">Is filter me koi passbook entry nahi hai.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">Is filter me koi passbook entry nahi hai.</td></tr>';
         return;
       }
       tbody.innerHTML = rows.map(r => `
         <tr class="hover:bg-slate-50">
           <td class="px-3 py-2 text-slate-600 whitespace-nowrap">${escHtml(r.date)}</td>
           <td class="px-3 py-2 font-bold ${r.ref === 'EXP' ? 'text-rose-600' : 'text-[#342670]'} whitespace-nowrap">${escHtml(r.ref)}</td>
+          <td class="px-3 py-2 font-semibold text-slate-700 whitespace-nowrap">${escHtml(r.gr)}</td>
           <td class="px-3 py-2 font-medium text-slate-800">${escHtml(r.particulars)}</td>
           <td class="px-3 py-2 text-slate-600 whitespace-nowrap">${escHtml(r.mode)}</td>
           <td class="px-3 py-2 text-right font-bold text-emerald-700 whitespace-nowrap">${r.credit > 0 ? formatINR(r.credit) : '-'}</td>
@@ -3121,15 +3280,15 @@
       const { rows, totalCredit, totalDebit, closingBalance } = buildPassbookEntries();
       if (rows.length === 0) { showToast('Export karne ke liye koi passbook entry nahi hai'); return; }
       const aoa = [
-        ['Sr', 'Date', 'Receipt / Ref', 'Particulars', 'Mode', 'Credit (In)', 'Debit (Out)', 'Balance']
+        ['Sr', 'Date', 'Receipt / Ref', 'GR No', 'Particulars', 'Mode', 'Credit (In)', 'Debit (Out)', 'Balance']
       ];
       rows.forEach((r, idx) => {
-        aoa.push([idx + 1, r.date, r.ref, r.particulars, r.mode, r.credit || '', r.debit || '', r.balance]);
+        aoa.push([idx + 1, r.date, r.ref, r.gr, r.particulars, r.mode, r.credit || '', r.debit || '', r.balance]);
       });
       aoa.push([]);
-      aoa.push(['', '', '', 'TOTAL', '', totalCredit, totalDebit, closingBalance]);
+      aoa.push(['', '', '', '', 'TOTAL', '', totalCredit, totalDebit, closingBalance]);
       const ws = XLSX.utils.aoa_to_sheet(aoa);
-      ws['!cols'] = [6, 13, 14, 42, 10, 14, 14, 15].map(w => ({ wch: w }));
+      ws['!cols'] = [6, 13, 14, 9, 38, 10, 14, 14, 15].map(w => ({ wch: w }));
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Passbook');
       XLSX.writeFile(wb, `Athenas_Passbook_${todayISO()}.xlsx`);
@@ -3140,78 +3299,202 @@
       renderPassbookModal();
       openModal('passbookModal');
     });
+    document.getElementById('passbookModal')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-pbcol]');
+      if (!btn) return;
+      e.stopPropagation();
+      if (document.getElementById('pbPop')) { closePbPop(); return; }
+      openPbPop(btn.dataset.pbcol, btn);
+    });
+    document.getElementById('btnPbfClear')?.addEventListener('click', () => {
+      pbColSel = {}; pbSort = null; closePbPop(); renderPassbookModal();
+    });
     document.getElementById('btnDownloadPassbookExcel')?.addEventListener('click', exportPassbookExcel);
-    document.getElementById('btnClosePassbookModal')?.addEventListener('click', () => closeModal('passbookModal'));
+    document.getElementById('btnClosePassbookModal')?.addEventListener('click', () => { closePbPop(); closeModal('passbookModal'); });
     document.getElementById('btnClosePassbookFooter')?.addEventListener('click', () => closeModal('passbookModal'));
     document.getElementById('passbookModal')?.addEventListener('click', (e) => {
       if (e.target.id === 'passbookModal') closeModal('passbookModal');
     });
 
+    // ===== In-app dialogs: browser ke alert()/confirm() preview aur kai hosted pages me block hote hain =====
+    function appDialog(message, opts = {}) {
+      return new Promise((resolve) => {
+        const ov = document.createElement('div');
+        ov.className = 'fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4';
+        ov.innerHTML = `
+          <div class="animate-modal bg-white w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden">
+            <div data-role="msg" class="p-5 text-sm text-slate-800 whitespace-pre-line break-words max-h-[60vh] overflow-y-auto"></div>
+            <div class="flex gap-2 justify-end p-3 bg-slate-50 border-t border-slate-200">
+              ${opts.confirm ? `<button type="button" data-r="0" class="px-4 py-2 text-xs font-bold rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">${opts.cancelText || 'Cancel'}</button>` : ''}
+              <button type="button" data-r="1" class="px-4 py-2 text-xs font-bold rounded-xl bg-[#342670] hover:bg-[#261b54] text-white">${opts.okText || 'OK'}</button>
+            </div>
+          </div>`;
+        ov.querySelector('[data-role="msg"]').textContent = String(message);
+        ov.addEventListener('click', (e) => {
+          const b = e.target.closest('[data-r]');
+          if (!b) return;
+          ov.remove();
+          resolve(b.dataset.r === '1');
+        });
+        document.body.appendChild(ov);
+      });
+    }
+    function appAlert(message) { return appDialog(message); }
+    function appConfirm(message, okText) { return appDialog(message, { confirm: true, okText: okText || 'Haan, Continue' }); }
+
     // ===== ADMIN DATA BACKUP / RESTORE =====
+    const BACKUP_COUNT_LABELS = {
+      students: 'Students', payments: 'Fee payments', expenses: 'Expenses', users: 'Users',
+      receipts: 'Receipts', feeStructures: 'Fee structures', attendanceDays: 'Attendance days'
+    };
+    const LS_PRE_RESTORE = 'classfees_pre_restore_backup_v1';
+
+    function getBackupCounts(d) {
+      const st = Array.isArray(d.students) ? d.students : [];
+      return {
+        students: st.length,
+        payments: st.reduce((t, x) => t + (x && Array.isArray(x.payments) ? x.payments.length : 0), 0),
+        expenses: (d.expenses || []).length,
+        users: (d.appUsers || []).length,
+        receipts: (d.receipts || []).length,
+        feeStructures: (d.feeStructures || []).length,
+        attendanceDays: Object.keys(d.attendanceByDate || {}).length
+      };
+    }
+    function currentDataSnapshot() {
+      return { students, expenses, attendanceByDate, appUsers, receipts, feeStructures };
+    }
+    function compareCountsText(backupCounts, nowCounts) {
+      return Object.keys(BACKUP_COUNT_LABELS)
+        .map(k => `${BACKUP_COUNT_LABELS[k]}: ${backupCounts[k]}   (abhi app mein: ${nowCounts[k]})`)
+        .join('\n');
+    }
+
     function createAppBackupPayload() {
+      const data = {
+        students, expenses, attendanceByDate, appUsers, receipts, lastReceiptNo,
+        feeStructures, receiptSequenceNo, receiptStartNo: RECEIPT_SEQUENCE_START,
+        grSequenceNo, grStartNo: GR_SEQUENCE_START, userPasswords: USER_PASSWORDS
+      };
       return {
         app: 'Athenas Fee Collection',
         schemaVersion: 1,
         exportedAt: new Date().toISOString(),
-        data: {
-          students, expenses, attendanceByDate, appUsers, receipts, lastReceiptNo,
-          feeStructures, receiptSequenceNo, receiptStartNo: RECEIPT_SEQUENCE_START,
-          grSequenceNo, grStartNo: GR_SEQUENCE_START, userPasswords: USER_PASSWORDS
-        }
+        counts: getBackupCounts(data),
+        data
       };
+    }
+
+    function triggerJsonDownload(payload, fileName) {
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = fileName;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+    function backupStamp() {
+      const n = new Date(), z = (x) => String(x).padStart(2, '0');
+      return `${todayISO()}_${z(n.getHours())}${z(n.getMinutes())}${z(n.getSeconds())}`;
     }
 
     function downloadAppBackup() {
       if (currentRole !== 'ADMIN') { showToast('Backup sirf Admin le sakta hai'); return; }
       try {
         const payload = createAppBackupPayload();
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `Athenas_Fee_Backup_${todayISO()}.json`;
-        document.body.appendChild(a); a.click(); a.remove();
-        URL.revokeObjectURL(url);
-        showToast('Backup download ho gaya ✓');
+        triggerJsonDownload(payload, `Athenas_Fee_Backup_${backupStamp()}.json`);
+        const c = payload.counts;
+        showToast(`Backup download ho gaya ✓ (${c.students} students, ${c.payments} payments, ${c.receipts} receipts)`);
       } catch (err) {
         console.error('Backup export failed:', err);
         showToast('Backup create nahi hua');
       }
     }
 
+    // Backup file ki jaanch: '' = sahi, warna problem ka message
+    function validateBackupObject(parsed) {
+      const d = parsed && parsed.data;
+      if (parsed?.app !== 'Athenas Fee Collection' || parsed?.schemaVersion !== 1 || !d ||
+          !Array.isArray(d.students) || !Array.isArray(d.expenses) ||
+          !d.attendanceByDate || typeof d.attendanceByDate !== 'object' || Array.isArray(d.attendanceByDate) ||
+          !Array.isArray(d.appUsers) || !Array.isArray(d.receipts) || !Array.isArray(d.feeStructures)) {
+        return 'Yeh Athenas Fee Collection ki sahi backup file nahi hai (ya adhoori hai).';
+      }
+      const noId = [d.students, d.expenses, d.appUsers, d.receipts]
+        .reduce((t, arr) => t + arr.filter(x => !x || !x.id).length, 0);
+      if (noId) return `${noId} records mein ID missing hai, file kharab lagti hai.`;
+      if (parsed.counts) {
+        const real = getBackupCounts(d);
+        const bad = Object.keys(BACKUP_COUNT_LABELS).filter(k => parsed.counts[k] !== undefined && parsed.counts[k] !== real[k]);
+        if (bad.length) return `File adhoori ya edit hui lagti hai (${bad.map(k => BACKUP_COUNT_LABELS[k]).join(', ')} ka count match nahi karta).`;
+      }
+      return '';
+    }
+
+    async function readBackupFile(file) {
+      let parsed;
+      try { parsed = JSON.parse(await file.text()); }
+      catch (e) { return { error: 'File padhi nahi ja saki (JSON kharab hai).' }; }
+      const error = validateBackupObject(parsed);
+      return error ? { error } : { parsed, d: parsed.data };
+    }
+
+    // TEST: sirf file check karta hai, app ka data bilkul nahi badalta
+    async function verifyBackupFile(file) {
+      if (currentRole !== 'ADMIN') { showToast('Sirf Admin verify kar sakta hai'); return; }
+      if (!file) return;
+      const r = await readBackupFile(file);
+      if (r.error) { await appAlert('❌ BACKUP FILE SAHI NAHI HAI\n\n' + r.error); return; }
+      const bc = getBackupCounts(r.d), nc = getBackupCounts(currentDataSnapshot());
+      const when = r.parsed.exportedAt ? new Date(r.parsed.exportedAt).toLocaleString('en-IN') : 'pata nahi';
+      await appAlert('✅ BACKUP FILE SAHI HAI (koi change nahi hua)\n\nBackup banaya gaya: ' + when +
+        '\n\n' + compareCountsText(bc, nc) +
+        '\n\nAgar abhi hi backup liya hai to dono numbers barabar hone chahiye.');
+    }
+
+    // Naya data pehle likho, phir jo purane extra records bache wo hatao (beech me fail ho to data na ude)
     async function restoreFirestoreCollection(name, rows) {
       const ref = db.collection(name);
-      const existing = await ref.get();
-      const operations = [];
-      existing.forEach(d => operations.push({ type: 'delete', ref: d.ref }));
-      (rows || []).forEach(row => {
-        if (!row || !row.id) return;
-        const { id, ...data } = row;
-        operations.push({ type: 'set', ref: ref.doc(String(id)), data });
-      });
-      for (let i = 0; i < operations.length; i += 400) {
+      const clean = (rows || []).filter(row => row && row.id);
+      const keep = new Set(clean.map(row => String(row.id)));
+      for (let i = 0; i < clean.length; i += 400) {
         const batch = db.batch();
-        operations.slice(i, i + 400).forEach(op => {
-          if (op.type === 'delete') batch.delete(op.ref);
-          else batch.set(op.ref, op.data);
+        clean.slice(i, i + 400).forEach(row => {
+          const { id, ...data } = row;
+          batch.set(ref.doc(String(id)), data);
         });
         await batch.commit();
       }
+      const existing = await ref.get();
+      const extra = [];
+      existing.forEach(dc => { if (!keep.has(dc.id)) extra.push(dc.ref); });
+      for (let i = 0; i < extra.length; i += 400) {
+        const batch = db.batch();
+        extra.slice(i, i + 400).forEach(r => batch.delete(r));
+        await batch.commit();
+      }
+      return clean.length;
     }
 
     async function restoreAppBackupFile(file) {
       if (currentRole !== 'ADMIN') { showToast('Restore sirf Admin kar sakta hai'); return; }
       if (!file) return;
       try {
-        const parsed = JSON.parse(await file.text());
-        const d = parsed && parsed.data;
-        if (parsed?.app !== 'Athenas Fee Collection' || parsed?.schemaVersion !== 1 || !d ||
-            !Array.isArray(d.students) || !Array.isArray(d.expenses) ||
-            !d.attendanceByDate || !Array.isArray(d.appUsers) ||
-            !Array.isArray(d.receipts) || !Array.isArray(d.feeStructures)) {
-          throw new Error('Invalid backup file');
-        }
-        if (!window.confirm('Restore karne se current app data replace ho jayega. Kya aap continue karna chahte hain?')) return;
+        const r = await readBackupFile(file);
+        if (r.error) { await appAlert('❌ Restore nahi ho sakta\n\n' + r.error); return; }
+        const d = r.d;
+        const bc = getBackupCounts(d), nc = getBackupCounts(currentDataSnapshot());
+        const when = r.parsed.exportedAt ? new Date(r.parsed.exportedAt).toLocaleString('en-IN') : 'pata nahi';
+        let warn = '';
+        if (bc.students === 0 && nc.students > 0) warn = '\n\n⚠️ DHYAN: is backup mein 0 students hain, par abhi app mein ' + nc.students + ' hain! Sab delete ho jayenge.';
+        if (!(await appConfirm('RESTORE: current app data is backup se REPLACE ho jayega.\n\nBackup banaya gaya: ' + when +
+          '\n\n' + compareCountsText(bc, nc) + warn +
+          '\n\nRestore se pehle current data ka safety backup bhi download hoga. Continue karein?', 'Haan, Restore karo'))) return;
+
+        // Safety net: restore se pehle current data save karo
+        const safety = createAppBackupPayload();
+        try { localStorage.setItem(LS_PRE_RESTORE, JSON.stringify(safety)); } catch (e) { console.warn('Safety copy local save fail', e); }
+        try { triggerJsonDownload(safety, `Athenas_Fee_BEFORE_RESTORE_${backupStamp()}.json`); } catch (e) { console.warn('Safety download fail', e); }
 
         students = d.students;
         expenses = d.expenses;
@@ -3238,27 +3521,53 @@
         renderAll();
 
         if (isCloudReady && db) {
-          await restoreFirestoreCollection('students', students);
-          await restoreFirestoreCollection('expenses', expenses);
-          await restoreFirestoreCollection('users', appUsers);
-          await restoreFirestoreCollection('receipts', receipts);
-          await restoreFirestoreCollection('feeStructures', feeStructures.map((row, index) => ({
+          showToast('Cloud par restore ho raha hai... thoda wait karein');
+          const feeRows = feeStructures.map((row, index) => ({
             ...row,
             id: `${String(row.board || 'GSEB').toUpperCase()}_${encodeURIComponent(String(row.std || index).trim().toLowerCase())}`
-          })));
+          }));
           const attRows = Object.entries(attendanceByDate).map(([id, value]) => ({ id, ...value }));
-          await restoreFirestoreCollection('attendance', attRows);
+          const expected = {
+            students: await restoreFirestoreCollection('students', students),
+            expenses: await restoreFirestoreCollection('expenses', expenses),
+            users: await restoreFirestoreCollection('users', appUsers),
+            receipts: await restoreFirestoreCollection('receipts', receipts),
+            feeStructures: await restoreFirestoreCollection('feeStructures', feeRows),
+            attendance: await restoreFirestoreCollection('attendance', attRows)
+          };
           await db.collection('settings').doc('passwords').set(USER_PASSWORDS);
           await db.collection('settings').doc('receiptMeta').set({ lastNo: lastReceiptNo, sequenceNo: receiptSequenceNo }, { merge: true });
           await db.collection('settings').doc('numberSequences').set({
             receiptStartNo: RECEIPT_SEQUENCE_START, receiptSequenceNo,
             grStartNo: GR_SEQUENCE_START, grSequenceNo
           }, { merge: true });
+
+          // Verification: cloud me sach me kitne records hain
+          const problems = [];
+          for (const [name, exp] of Object.entries(expected)) {
+            const snap = await db.collection(name).get({ source: 'server' });
+            if (snap.size !== exp) problems.push(`${name}: expected ${exp}, cloud me ${snap.size}`);
+          }
+          renderAll();
+          if (problems.length) {
+            await appAlert('⚠️ Restore ho gaya par cloud verification me farak mila:\n\n' + problems.join('\n') +
+              '\n\nKripya dobara restore try karein. Safety backup file (BEFORE_RESTORE) aapke paas download ho chuki hai.');
+            showToast('Restore adhoora: verification fail');
+          } else {
+            await appAlert('✅ RESTORE COMPLETE + CLOUD VERIFIED\n\n' + compareCountsText(bc, getBackupCounts(currentDataSnapshot())) +
+              '\n\nCloud ke saare records backup se match kar gaye.');
+            showToast('Backup restore aur cloud sync complete ✓');
+          }
+        } else {
+          renderAll();
+          await appAlert('✅ Backup is device ke local data me restore ho gaya.\n(Cloud connected nahi hai, isliye cloud update nahi hua.)\n\n' +
+            compareCountsText(bc, getBackupCounts(currentDataSnapshot())));
+          showToast('Backup local data mein restore ho gaya ✓');
         }
-        renderAll();
-        showToast(isCloudReady ? 'Backup restore aur cloud sync complete ✓' : 'Backup local data mein restore ho gaya ✓');
       } catch (err) {
         console.error('Backup restore failed:', err);
+        await appAlert('❌ Restore fail hua: ' + (err && err.message ? err.message : err) +
+          '\n\nInternet / cloud connection check karein. Safety backup (BEFORE_RESTORE) download ho chuki hogi.');
         showToast('Restore fail hua: backup file ya cloud connection check karein');
       }
     }
@@ -3271,6 +3580,33 @@
     document.getElementById('backupRestoreFile')?.addEventListener('change', (e) => {
       const file = e.target.files?.[0];
       if (file) restoreAppBackupFile(file);
+      e.target.value = '';
+    });
+    // Sirf is device ka saved data saaf karta hai. Cloud (Firebase) ko bilkul nahi chhuta.
+    document.getElementById('btnClearLocalData')?.addEventListener('click', async () => {
+      if (currentRole !== 'ADMIN') { showToast('Local data sirf Admin clear kar sakta hai'); return; }
+      const cloudNote = isCloudReady
+        ? 'Cloud (Firebase) ka data SAFE rahega. Page reload hote hi cloud se data wapas aa jayega.'
+        : '⚠️ Cloud connected NAHI hai, isliye is device ka data hamesha ke liye chala jayega (admin password bhi default par aa jayega). Backup se hi wapas aa sakta hai.';
+      const ok = await appConfirm('IS DEVICE KA LOCAL DATA CLEAR HOGA\n\n(Students, fees, expenses, attendance, users, receipts, fee structure, numbers, passwords ki local copy)\n\n' + cloudNote +
+        '\n\nClear se pehle ek backup file download hogi.', 'Haan, Clear karo');
+      if (!ok) return;
+      try { triggerJsonDownload(createAppBackupPayload(), `Athenas_Fee_BEFORE_CLEAR_${backupStamp()}.json`); } catch (e) { console.warn('Pre-clear backup fail', e); }
+      try {
+        Object.keys(localStorage).filter(k => k.startsWith('classfees_')).forEach(k => localStorage.removeItem(k));
+      } catch (e) { console.error('Local clear failed', e); showToast('Local data clear nahi hua'); return; }
+      students = []; expenses = []; attendanceByDate = {}; appUsers = []; receipts = []; feeStructures = [];
+      lastReceiptNo = 0; totalsUnlocked = false;
+      showToast('Local data clear ho gaya ✓ Page reload ho raha hai...');
+      setTimeout(() => { try { location.reload(); } catch (e) { renderAll(); } }, 1200);
+    });
+    document.getElementById('btnVerifyBackup')?.addEventListener('click', () => {
+      if (currentRole !== 'ADMIN') return;
+      document.getElementById('backupVerifyFile')?.click();
+    });
+    document.getElementById('backupVerifyFile')?.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (file) verifyBackupFile(file);
       e.target.value = '';
     });
 

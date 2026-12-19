@@ -52,7 +52,207 @@
         border: none !important;
       }
     }
-  </style>
+
+    /* Modern dashboard styling — presentation only; existing data IDs and handlers are preserved */
+    .dash-welcome {
+      background: linear-gradient(118deg, #21164f 0%, #342670 48%, #4f46a5 100%);
+      box-shadow: 0 16px 34px rgba(52, 38, 112, .16);
+    }
+    .dash-orb { position:absolute; border-radius:9999px; pointer-events:none; background:rgba(255,255,255,.07); }
+    .dash-orb-one { width:240px; height:240px; right:7%; top:-145px; }
+    .dash-orb-two { width:180px; height:180px; right:-45px; bottom:-125px; background:rgba(60,211,183,.12); }
+    .dash-live-chip { display:inline-flex; align-items:center; gap:8px; padding:9px 13px; border:1px solid rgba(255,255,255,.2); border-radius:999px; background:rgba(255,255,255,.1); color:#eef2ff; font-size:11px; font-weight:700; white-space:nowrap; }
+    .dash-stat-card { min-width:0; padding:19px; border:1px solid #e7eaf2; border-radius:20px; background:#fff; box-shadow:0 5px 18px rgba(15,23,42,.045); transition:transform .18s ease, box-shadow .18s ease; }
+    .dash-stat-card:hover { transform:translateY(-2px); box-shadow:0 12px 25px rgba(15,23,42,.08); }
+    .dash-stat-students { border-top:3px solid #6366f1; }
+    .dash-stat-pending { border-top:3px solid #f43f5e; }
+    .dash-stat-label { color:#64748b; font-size:11px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; }
+    .dash-stat-value { color:#0f172a; font-size:clamp(27px,4vw,36px); line-height:1.15; font-weight:850; letter-spacing:-.04em; margin-top:10px; overflow-wrap:anywhere; }
+    .dash-stat-foot { color:#64748b; font-size:12px; font-weight:600; margin-top:6px; }
+    .dash-stat-icon { display:flex; align-items:center; justify-content:center; width:46px; height:46px; border-radius:15px; flex-shrink:0; }
+    .dash-stat-bottom { display:flex; align-items:center; gap:8px; margin-top:17px; padding-top:12px; border-top:1px solid #f1f5f9; color:#94a3b8; font-size:11px; font-weight:600; }
+    .dash-stat-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+    .dash-filter-panel { padding:18px; border:1px solid #e7eaf2; border-radius:20px; background:#fff; box-shadow:0 5px 18px rgba(15,23,42,.04); }
+    .dash-directory-tag { display:inline-flex; align-items:center; gap:7px; padding:6px 10px; border-radius:999px; background:#f0fdf4; color:#15803d; font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; }
+    .dash-search-input,.dash-select { border:1px solid #dce2ec; background:#f8fafc; color:#0f172a; }
+    .dash-search-input:focus,.dash-select:focus { border-color:#6366f1; background:#fff; box-shadow:0 0 0 3px rgba(99,102,241,.12); }
+    .dash-search-input::placeholder { color:#94a3b8; }
+    @media (max-width: 480px) {
+      .dash-welcome { padding:19px; border-radius:22px; }
+      .dash-stat-card { padding:15px; border-radius:17px; }
+      .dash-stat-icon { width:40px; height:40px; border-radius:13px; }
+      .dash-filter-panel { padding:15px; border-radius:17px; }
+    }
+\n
+    /* Compact search toolbar: keep the controls on one row and remove excess mobile height */
+    .dash-filter-compact { padding:10px 12px; border-radius:15px; }
+    .dash-filter-row { display:grid; grid-template-columns:minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap:10px; align-items:center; }
+    .dash-search-wrap,.dash-std-wrap,.dash-status-wrap { min-width:0; }
+    .dash-filter-row .dash-search-input,.dash-filter-row .dash-select { height:42px; padding-top:0; padding-bottom:0; font-size:13px; }
+    @media (max-width: 640px) {
+      .dash-filter-compact { padding:7px; border-radius:12px; }
+      .dash-filter-row { grid-template-columns:minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap:6px; }
+      .dash-filter-row .dash-search-input { padding-left:31px; padding-right:6px; font-size:11px; }
+      .dash-filter-row .dash-search-input + svg { left:9px; }
+      .dash-filter-row .dash-select { padding-left:6px; padding-right:3px; font-size:10px; height:40px; }
+    }
+\n
+    /* Keep student identity on the left and fee amounts on the right, including narrow phones. */
+    .student-fee-row { min-width:0; }
+    .student-fee-info { min-width:0; }
+    .student-fee-name-line { white-space:nowrap; }
+    .student-fee-name { min-width:0; flex:1 1 auto; }
+    .student-fee-amount { flex:0 0 auto; max-width:46%; }
+    @media (max-width: 640px) {
+      .student-fee-row { gap:7px; padding:11px 10px; border-radius:15px; }
+      .student-fee-name { font-size:12px; }
+      .student-fee-name-line > span { font-size:9px; padding:2px 5px; }
+      .student-fee-meta { font-size:10px; }
+      .student-fee-amount { max-width:44%; }
+      .student-fee-paid { font-size:10px; }
+      .student-fee-pending { font-size:11px; }
+      .student-fee-note { display:none; }
+    }
+\n
+    /* Keep the status badge immediately beside the student name; fee amounts stay in the right column. */
+    .student-fee-name { flex:0 1 auto; min-width:0; }
+    .student-fee-name-line > span { flex:0 0 auto; }
+    .student-fee-info { flex:1 1 0%; }
+    .student-fee-amount { margin-left:auto; }
+    @media (max-width:640px) {
+      .student-fee-name { flex:0 1 auto; }
+      .student-fee-name-line { justify-content:flex-start; }
+    }
+\n
+    /* Match the requested student row: status badge immediately after name,
+       payment figures fixed on the right (Paid above Pending). */
+    .student-fee-row {
+      display:flex;
+      flex-wrap:nowrap;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .student-fee-info {
+      flex:1 1 auto;
+      min-width:0;
+    }
+    .student-fee-name-line {
+      display:flex;
+      flex-wrap:nowrap;
+      align-items:center;
+      justify-content:flex-start;
+      gap:6px;
+      min-width:0;
+      white-space:nowrap;
+    }
+    .student-fee-name {
+      flex:0 1 auto;
+      min-width:0;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
+    .student-fee-name-line > span {
+      flex:0 0 auto;
+      white-space:nowrap;
+    }
+    .student-fee-amount {
+      flex:0 0 auto;
+      margin-left:10px;
+      text-align:right;
+      white-space:nowrap;
+    }
+    .student-fee-paid,
+    .student-fee-pending {
+      white-space:nowrap;
+      line-height:1.35;
+    }
+    @media (max-width:640px) {
+      .student-fee-row { gap:7px; }
+      .student-fee-amount { margin-left:5px; max-width:none; }
+      .student-fee-name { font-size:12px; }
+      .student-fee-paid { font-size:10px; }
+      .student-fee-pending { font-size:11px; }
+    }
+
+
+    /* Compact dashboard summary cards: reduce vertical whitespace. */
+    .dash-overview { gap:10px !important; }
+    .dash-overview > .grid { gap:10px !important; }
+    .dash-stat-card {
+      padding:13px 15px !important;
+      border-radius:16px !important;
+    }
+    .dash-stat-label { font-size:10px !important; }
+    .dash-stat-value {
+      font-size:clamp(25px,3.5vw,32px) !important;
+      line-height:1.05 !important;
+      margin-top:5px !important;
+    }
+    .dash-stat-foot { margin-top:3px !important; font-size:11px !important; }
+    .dash-stat-icon {
+      width:38px !important;
+      height:38px !important;
+      border-radius:12px !important;
+    }
+    .dash-stat-bottom {
+      margin-top:9px !important;
+      padding-top:7px !important;
+      gap:6px !important;
+      font-size:10px !important;
+    }
+    @media (max-width:640px) {
+      .dash-stat-card { padding:11px 12px !important; }
+      .dash-stat-icon { width:34px !important; height:34px !important; }
+      .dash-stat-value { font-size:25px !important; }
+    }
+
+
+    /* Admin sees both summary cards; other roles see the pending-fees card full width. */
+    .dash-summary-grid {
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    }
+\n
+    /* Keep Admin summary cards side by side in one row on desktop and mobile. */
+    .dash-summary-grid {
+      display:grid !important;
+      grid-template-columns:repeat(2, minmax(0, 1fr)) !important;
+      gap:10px !important;
+      align-items:stretch;
+    }
+    .dash-summary-grid .dash-stat-card {
+      min-width:0;
+      padding:12px 14px !important;
+    }
+    .dash-summary-grid .dash-stat-value {
+      font-size:clamp(19px, 3vw, 30px) !important;
+      overflow-wrap:anywhere;
+    }
+    .dash-summary-grid .dash-stat-icon {
+      width:32px !important;
+      height:32px !important;
+    }
+    @media (max-width:480px) {
+      .dash-summary-grid { gap:6px !important; }
+      .dash-summary-grid .dash-stat-card { padding:9px 8px !important; }
+      .dash-summary-grid .dash-stat-label { font-size:8px !important; letter-spacing:.04em; }
+      .dash-summary-grid .dash-stat-value { font-size:clamp(16px, 5vw, 23px) !important; }
+      .dash-summary-grid .dash-stat-foot,
+      .dash-summary-grid .dash-stat-bottom { font-size:8px !important; }
+      .dash-summary-grid .dash-stat-icon { width:27px !important; height:27px !important; }
+      .dash-summary-grid .dash-stat-icon svg { width:16px; height:16px; }
+    }
+
+  
+    .dash-summary-grid { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; width:100% !important; gap:10px !important; }
+    .dash-summary-grid > .dash-stat-card { width:100% !important; min-width:0 !important; }
+    @media (max-width:640px) {
+      .dash-summary-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:6px !important; }
+      .dash-summary-grid > .dash-stat-card { padding:9px 8px !important; }
+    }
+
+</style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen pb-24">
 
@@ -81,7 +281,17 @@
       </div>
 
       <!-- Primary Action Buttons -->
-      <div class="flex items-center gap-2 flex-wrap">
+      <div class="flex items-center gap-2">
+        <button id="btnToggleMainMenu" type="button" aria-expanded="false" aria-controls="mainActionMenu"
+          class="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-bold rounded-xl bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          <span>Menu</span>
+          <svg id="mainMenuChevron" class="w-3.5 h-3.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
+        </button>
+      </div>
+      <div id="mainActionMenu" class="hidden mt-2 p-2 rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="flex items-center gap-2 flex-wrap">
+
         <button id="btnAddStudent" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-[#342670] hover:bg-[#261b54] text-white shadow-sm transition active:scale-95">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
           <span>Add Student</span>
@@ -100,6 +310,8 @@
           <span>Account Dep</span>
         </button>
 
+
+
         <button id="btnOpenImpExpHub" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-[#06D6B0] hover:bg-[#05b897] text-slate-900 shadow-sm transition active:scale-95">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/></svg>
           <span>Import / Export</span>
@@ -114,6 +326,8 @@
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/></svg>
           <span class="hidden sm:inline">Logout</span>
         </button>
+        </div>
+      </div>
       </div>
     </div>
   </header>
@@ -146,48 +360,53 @@
       <div id="reminderList" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
     </section>
 
-    <!-- 1. Dashboard Summary Cards (Clean 2-Column Layout) -->
-    <section class="grid grid-cols-2 gap-3 sm:gap-4">
-      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-xs font-medium text-slate-500 uppercase tracking-wide">Total Students</span>
-          <span class="p-1.5 rounded-lg bg-indigo-50 text-indigo-600">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>
-          </span>
-        </div>
-        <p id="statTotalStudents" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</p>
-        <p id="statPaidCount" class="text-xs text-slate-500 mt-1">0 Fully Paid</p>
-      </div>
-
-      <div class="bg-white rounded-2xl p-4 border border-rose-200 shadow-sm">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-xs font-medium text-rose-700 uppercase tracking-wide">Pending</span>
-          <span class="p-1.5 rounded-lg bg-rose-50 text-rose-600">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
-          </span>
-        </div>
-        <p id="statTotalPending" class="text-xl sm:text-3xl font-extrabold text-rose-600">₹0</p>
-        <p id="statPendingCount" class="text-xs text-rose-500 mt-1">0 Students Pending</p>
+    <!-- 1. Modern Dashboard Overview -->
+    <section class="dash-overview space-y-4">
+      <div class="dash-summary-grid" style="display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;width:100%;">
+        <article id="dashTotalStudentsCard" class="dash-stat-card dash-stat-students hidden">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="dash-stat-label">Total Students</p>
+              <p id="statTotalStudents" class="dash-stat-value">0</p>
+              <p id="statPaidCount" class="dash-stat-foot">0 Fully Paid</p>
+            </div>
+            <span class="dash-stat-icon bg-indigo-100 text-indigo-700">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2m16 0v-2a4 4 0 00-3-3.87M10 11a4 4 0 100-8 4 4 0 000 8zm10-4a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            </span>
+          </div>
+          <div class="dash-stat-bottom"><span class="dash-stat-dot bg-indigo-500"></span><span>Registered learners</span></div>
+        </article>
+        <article class="dash-stat-card dash-stat-pending">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="dash-stat-label">Total Pending Fees</p>
+              <p id="statTotalPending" class="dash-stat-value text-rose-600">₹0</p>
+              <p id="statPendingCount" class="dash-stat-foot">0 Students Pending</p>
+            </div>
+            <span class="dash-stat-icon bg-rose-100 text-rose-700">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </span>
+          </div>
+          <div class="dash-stat-bottom"><span class="dash-stat-dot bg-rose-500"></span><span>Amount awaiting collection</span></div>
+        </article>
       </div>
     </section>
 
-    <!-- 2. Search & Filters -->
-    <section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
-        <div class="md:col-span-6 relative">
-          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
-          </svg>
-          <input id="searchInput" type="text" placeholder="Search Name, GR No, Mobile..."
-            class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition" />
+    <!-- 2. Compact Student Search & Filters -->
+    <section class="dash-filter-panel dash-filter-compact">
+      <div class="dash-filter-row">
+        <div class="relative dash-search-wrap">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+          <input id="searchInput" type="text" placeholder="Search by name, GR number or mobile..."
+            class="dash-search-input w-full pl-10 pr-3 py-2.5 text-sm rounded-xl outline-none transition" />
         </div>
-        <div class="md:col-span-3">
-          <select id="filterStd" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 bg-white focus:border-indigo-500 outline-none">
+        <div class="dash-std-wrap">
+          <select id="filterStd" aria-label="Filter by standard" class="dash-select w-full px-3 py-2.5 text-sm rounded-xl outline-none">
             <option value="ALL">All Standards (Std)</option>
           </select>
         </div>
-        <div class="md:col-span-3">
-          <select id="filterStatus" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 bg-white focus:border-indigo-500 outline-none">
+        <div class="dash-status-wrap">
+          <select id="filterStatus" aria-label="Filter by status" class="dash-select w-full px-3 py-2.5 text-sm rounded-xl outline-none">
             <option value="ALL">All Status</option>
             <option value="DUE_REMINDER">Due Reminders</option>
             <option value="PENDING">Pending</option>
@@ -199,7 +418,6 @@
           </select>
         </div>
       </div>
-      <div class="text-xs text-slate-500 pt-2">Showing <strong id="visibleCount">0</strong> student(s) • Tap any student to manage installments &amp; follow-up</div>
     </section>
 
     <!-- 3. Student List -->
@@ -337,6 +555,7 @@
             </select>
           </div>
           <button type="button" id="btnAttMarkAllPresent" class="px-3.5 py-2 text-xs font-bold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white">All Present</button>
+          <button type="button" id="btnAttClear" class="hidden px-3.5 py-2 text-xs font-bold rounded-xl bg-rose-600 hover:bg-rose-700 text-white transition active:scale-95">Clear Attendance</button>
           <button type="button" id="btnAttCopyWA" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl bg-slate-900 hover:bg-slate-800 text-white transition active:scale-95">
             <span>Copy WA Report</span>
           </button>
@@ -562,12 +781,25 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Board</label>
-            <select name="desk" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-slate-300 bg-white outline-none focus:border-[#342670]">
-              <option value="GSEB">GSEB</option>
-              <option value="CBSE">CBSE</option>
-              <option value="ICSE">ICSE</option>
-            </select>
+            <div class="flex items-center gap-1.5">
+              <select name="desk" class="min-w-0 flex-1 px-3 py-2 text-sm font-semibold rounded-xl border border-slate-300 bg-white outline-none focus:border-[#342670]">
+                <option value="GSEB">GSEB</option>
+                <option value="CBSE">CBSE</option>
+                <option value="ICSE">ICSE</option>
+              </select>
+              <button type="button" id="btnRefreshAddFees" title="Refresh fees from Fee Structure" aria-label="Refresh fees from Fee Structure"
+                class="shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 active:scale-95 transition">
+                <svg id="addFeesRefreshIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M20 7v5h-5M4 17v-5h5M5.64 9A7 7 0 0118.3 6.7L20 12M4 12l1.7 5.3A7 7 0 0018.36 15"/>
+                </svg>
+              </button>
+            </div>
           </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Student Remark / Note</label>
+          <textarea name="remark" rows="2" placeholder="Add student note / special instructions..." class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 outline-none focus:border-[#342670] resize-y"></textarea>
         </div>
         <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-indigo-50 border border-indigo-200">
           <span class="text-xs font-bold text-indigo-900 uppercase tracking-wide">Total Fees (1st–4th Inst)</span>
@@ -1008,6 +1240,38 @@
             <button type="submit" class="px-4 py-2 text-xs font-bold rounded-xl bg-slate-900 hover:bg-slate-800 text-white">Save Passwords</button>
           </div>
         </form>
+
+
+        <section id="numberSequenceSection" class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-3">
+          <div>
+            <h4 class="text-xs font-extrabold text-indigo-900 uppercase tracking-wider">Number Starting Settings</h4>
+            <p class="text-[11px] text-indigo-800 mt-1">Receipt aur GR number kis number se auto start honge, yahan set karein.</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="settingReceiptStartNo" class="block text-[11px] font-bold text-slate-700 mb-1">Next Receipt No.</label>
+              <input id="settingReceiptStartNo" type="number" min="1" step="1" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white" placeholder="e.g. 1829"/>
+            </div>
+            <div>
+              <label for="settingGrStartNo" class="block text-[11px] font-bold text-slate-700 mb-1">Next GR No.</label>
+              <input id="settingGrStartNo" type="number" min="1" step="1" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white" placeholder="e.g. 104"/>
+            </div>
+          </div>
+          <button type="button" id="btnSaveNumberSequences" class="w-full py-2.5 text-xs font-bold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white">Save Number Settings</button>
+          <p class="text-[10px] text-indigo-800">Ye number next new receipt / student ke liye use hoga. Existing numbers change nahi honge. Duplicate number skip hoga.</p>
+        </section>
+        <section id="adminBackupSection" class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-3">
+          <div>
+            <h4 class="text-xs font-extrabold text-emerald-900 uppercase tracking-wider">Data Backup &amp; Restore</h4>
+            <p class="text-[11px] text-emerald-800 mt-1">Students, fees, payments, attendance, users, receipts aur fee structure ka backup.</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="btnCreateBackup" class="px-3 py-2.5 text-xs font-bold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white">Download Backup</button>
+            <button type="button" id="btnChooseRestore" class="px-3 py-2.5 text-xs font-bold rounded-xl bg-slate-800 hover:bg-slate-900 text-white">Restore Backup</button>
+          </div>
+          <input id="backupRestoreFile" type="file" accept=".json,application/json" class="hidden" />
+          <p class="text-[10px] text-emerald-800">Restore karne se current app data replace hoga. Pehle current backup download kar lein.</p>
+        </section>
       </div>
     </div>
   </div>
@@ -1033,6 +1297,12 @@
     let lastReceiptNo = 0;
     const LS_RECEIPTS = 'classfees_receipts_v1';
     const LS_LAST_RECEIPT_NO = 'classfees_last_receipt_no_v1';
+    const LS_RECEIPT_SEQUENCE_NO = 'classfees_receipt_sequence_no_v1';
+    let RECEIPT_SEQUENCE_START = 1829;
+    let receiptSequenceNo = RECEIPT_SEQUENCE_START - 1;
+    const LS_GR_SEQUENCE_NO = 'classfees_gr_sequence_no_v1';
+    let GR_SEQUENCE_START = 1;
+    let grSequenceNo = GR_SEQUENCE_START - 1;
     let currentUserObj = null;
     let totalsUnlocked = false;
     let currentRole = null;
@@ -1051,7 +1321,14 @@
 
     const openModal = (id) => document.getElementById(id)?.classList.remove('hidden');
     const closeModal = (id) => document.getElementById(id)?.classList.add('hidden');
-    const todayISO = () => new Date().toISOString().split('T')[0];
+    // Use the device's local calendar date (India users should not get a UTC day shift).
+    const todayISO = () => {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    };
     const formatINR = (val) => '₹' + Number(val || 0).toLocaleString('en-IN');
 
     function loadLocal() {
@@ -1062,6 +1339,10 @@
         appUsers = JSON.parse(localStorage.getItem(LS_USERS) || '[]');
         receipts = JSON.parse(localStorage.getItem(LS_RECEIPTS) || '[]');
         lastReceiptNo = Number(localStorage.getItem(LS_LAST_RECEIPT_NO) || '0') || 0;
+        const savedSequence = localStorage.getItem(LS_RECEIPT_SEQUENCE_NO);
+        receiptSequenceNo = savedSequence === null ? RECEIPT_SEQUENCE_START - 1 : (Number(savedSequence) || RECEIPT_SEQUENCE_START - 1);
+        const savedGrSequence = localStorage.getItem(LS_GR_SEQUENCE_NO);
+        grSequenceNo = savedGrSequence === null ? GR_SEQUENCE_START - 1 : (Number(savedGrSequence) || GR_SEQUENCE_START - 1);
         const savedPwds = JSON.parse(localStorage.getItem(LS_PASSWORDS) || 'null');
         if (savedPwds && savedPwds.ADMIN) {
           USER_PASSWORDS = {
@@ -1084,6 +1365,8 @@
         localStorage.setItem(LS_USERS, JSON.stringify(appUsers));
         localStorage.setItem(LS_RECEIPTS, JSON.stringify(receipts));
         localStorage.setItem(LS_LAST_RECEIPT_NO, String(lastReceiptNo));
+        localStorage.setItem(LS_RECEIPT_SEQUENCE_NO, String(receiptSequenceNo));
+        localStorage.setItem(LS_GR_SEQUENCE_NO, String(grSequenceNo));
       } catch (e) {}
     }
 
@@ -1431,21 +1714,21 @@
             ? `<span class="px-2 py-0.5 text-[10px] font-bold rounded-md bg-indigo-50 text-indigo-700">Next: ${s.expectedDate}</span>`
             : '');
 
-        return `<div data-open-student="${s.id}" class="bg-white hover:bg-indigo-50/40 rounded-2xl p-4 border ${isReminderDue(s) ? 'border-rose-300' : 'border-slate-200'} hover:border-indigo-300 shadow-sm flex flex-wrap items-center justify-between gap-3 cursor-pointer transition active:scale-[0.99]">
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <h3 class="text-sm sm:text-base font-bold text-slate-900 truncate">${s.name || 'Student'}</h3>
+        return `<div data-open-student="${s.id}" class="student-fee-row bg-white hover:bg-indigo-50/40 rounded-2xl px-3 py-3 sm:p-4 border ${isReminderDue(s) ? 'border-rose-300' : 'border-slate-200'} hover:border-indigo-300 shadow-sm flex flex-nowrap items-center gap-2 sm:gap-3 cursor-pointer transition active:scale-[0.99]">
+          <div class="student-fee-info min-w-0 flex-1 overflow-hidden">
+            <div class="student-fee-name-line flex items-center gap-1.5 min-w-0 overflow-hidden">
+              <h3 class="student-fee-name text-sm sm:text-base font-bold text-slate-900 truncate">${s.name || 'Student'}</h3>
               ${leftBadge}
               ${feeBadge}
               ${respBadge}
               ${dueBadge}
             </div>
-            <p class="text-xs text-slate-500 mt-0.5">GR: ${s.grNo || '-'} • Std: ${s.std || '-'} • ${s.mobile || '-'}${s.desk ? ' • ' + s.desk : ''}</p>
-            ${s.remark ? `<p class="text-[11px] text-indigo-700 font-medium mt-1">Note: ${s.remark}</p>` : ''}
+            <p class="student-fee-meta text-xs text-slate-500 mt-0.5 truncate whitespace-nowrap">GR: ${s.grNo || '-'} • Std: ${s.std || '-'} • ${s.mobile || '-'}${s.desk ? ' • ' + s.desk : ''}</p>
+            ${s.remark ? `<p class="student-fee-note text-[11px] text-indigo-700 font-medium mt-1 truncate">Note: ${s.remark}</p>` : ''}
           </div>
-          <div class="text-right">
-            <p class="text-xs text-slate-500">Paid: <strong class="text-emerald-600">${formatINR(paid)}</strong> / ${formatINR(total)}</p>
-            <p class="text-sm font-extrabold ${pending > 0 ? 'text-rose-600' : 'text-emerald-600'}">Pending: ${formatINR(pending)}</p>
+          <div class="student-fee-amount text-right shrink-0">
+            <p class="student-fee-paid text-xs text-slate-500 whitespace-nowrap">Paid: <strong class="text-emerald-600">${formatINR(paid)}</strong> / ${formatINR(total)}</p>
+            <p class="student-fee-pending text-sm font-extrabold whitespace-nowrap ${pending > 0 ? 'text-rose-600' : 'text-emerald-600'}">Pending: ${formatINR(pending)}</p>
           </div>
         </div>`;
       }).join('');
@@ -1473,7 +1756,7 @@
       persistLocal();
       renderAttendanceList();
       if (isCloudReady && db) {
-        try { await db.collection('attendance').doc(dateKey).set({ [stuId]: status }, { merge: true }); } catch (e) {}
+        try { await db.collection('attendance').doc(dateKey).set({ [stuId]: status }, { merge: true }); } catch (e) { console.error('Attendance cloud save failed:', e); setSyncStatus(false, 'Cloud save failed'); }
       }
     }
 
@@ -1535,6 +1818,40 @@
           expenses = list; persistLocal(); renderDashboard();
         });
 
+        // Sync fee structures across devices so the Add Student form can auto-fill on mobile too.
+        db.collection('feeStructures').onSnapshot(async (snap) => {
+          const remoteRows = [];
+          snap.forEach((d) => remoteRows.push({ ...d.data(), id: d.id }));
+          if (remoteRows.length === 0 && feeStructures.length > 0) {
+            // One-time migration: preserve an existing local fee setup by uploading it.
+            try {
+              const batch = db.batch();
+              feeStructures.forEach((row) => {
+                const key = `${String(row.board || 'GSEB').toUpperCase()}_${encodeURIComponent(String(row.std || '').trim().toLowerCase())}`;
+                batch.set(db.collection('feeStructures').doc(key), {
+                  board: String(row.board || 'GSEB').toUpperCase(),
+                  std: String(row.std || '').trim(),
+                  inst1: Number(row.inst1) || 0, inst2: Number(row.inst2) || 0,
+                  inst3: Number(row.inst3) || 0, inst4: Number(row.inst4) || 0,
+                  date2: row.date2 || '', date3: row.date3 || '', date4: row.date4 || ''
+                });
+              });
+              await batch.commit();
+              return;
+            } catch (e) {
+              console.error('Fee structure migration failed:', e);
+              setSyncStatus(false, 'Fee structure sync failed');
+            }
+          }
+          feeStructures = remoteRows.map(({ id, ...row }) => row);
+          try { localStorage.setItem(LS_FEE_STRUCT, JSON.stringify(feeStructures)); } catch (e) {}
+          const addModal = document.getElementById('addStudentModal');
+          if (addModal && !addModal.classList.contains('hidden')) autoFillFeesFromStructure();
+        }, (err) => {
+          console.error('Fee structure cloud load failed:', err);
+          setSyncStatus(false, 'Fee structure sync failed');
+        });
+
         db.collection('attendance').onSnapshot((snap) => {
           const map = {}; snap.forEach((doc) => { map[doc.id] = doc.data() || {}; });
           attendanceByDate = map; persistLocal();
@@ -1565,12 +1882,30 @@
           }
         });
 
+        db.collection('settings').doc('numberSequences').onSnapshot((snap) => {
+          if (!snap.exists) return;
+          const cfg = snap.data() || {};
+          const rStart = Number(cfg.receiptStartNo);
+          const gStart = Number(cfg.grStartNo);
+          if (Number.isSafeInteger(rStart) && rStart > 0) RECEIPT_SEQUENCE_START = rStart;
+          if (Number.isSafeInteger(gStart) && gStart > 0) GR_SEQUENCE_START = gStart;
+          const rSeq = Number(cfg.receiptSequenceNo);
+          const gSeq = Number(cfg.grSequenceNo);
+          if (Number.isSafeInteger(rSeq)) receiptSequenceNo = Math.max(RECEIPT_SEQUENCE_START - 1, rSeq);
+          if (Number.isSafeInteger(gSeq)) grSequenceNo = Math.max(GR_SEQUENCE_START - 1, gSeq);
+          try {
+            localStorage.setItem(LS_RECEIPT_SEQUENCE_NO, String(receiptSequenceNo));
+            localStorage.setItem(LS_GR_SEQUENCE_NO, String(grSequenceNo));
+          } catch (_) {}
+        });
         db.collection('settings').doc('receiptMeta').onSnapshot((doc) => {
-          if (doc.exists && doc.data()?.lastNo !== undefined) {
-            const n = Number(doc.data().lastNo) || 0;
-            if (n > lastReceiptNo) {
-              lastReceiptNo = n;
-              try { localStorage.setItem(LS_LAST_RECEIPT_NO, String(lastReceiptNo)); } catch (e) {}
+          if (doc.exists) {
+            const cloudSequence = Number(doc.data()?.sequenceNo);
+            // Legacy lastNo (e.g. 3024) is historical and must not override the new 1829 series.
+            if (Number.isSafeInteger(cloudSequence) && cloudSequence >= RECEIPT_SEQUENCE_START - 1 &&
+                cloudSequence > receiptSequenceNo) {
+              receiptSequenceNo = cloudSequence;
+              try { localStorage.setItem(LS_RECEIPT_SEQUENCE_NO, String(receiptSequenceNo)); } catch (e) {}
             }
           }
         });
@@ -1578,6 +1913,18 @@
         setSyncStatus(false, 'Local Sync Active'); renderAll();
       }
     }
+
+    // Main action menu: collapsed by default; existing role-based button visibility remains intact.
+    document.getElementById('btnToggleMainMenu')?.addEventListener('click', () => {
+      const menu = document.getElementById('mainActionMenu');
+      const toggle = document.getElementById('btnToggleMainMenu');
+      const chevron = document.getElementById('mainMenuChevron');
+      if (!menu || !toggle) return;
+      const opening = menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', !opening);
+      toggle.setAttribute('aria-expanded', String(opening));
+      chevron?.classList.toggle('rotate-180', opening);
+    });
 
     function applyRoleUI(role, userObj = null) {
       currentRole = role; currentUserObj = userObj;
@@ -1589,19 +1936,31 @@
       const mainEl = document.querySelector('main');
       const accBtn = document.getElementById('btnOpenAccountDep');
       const attCloseBtn = document.getElementById('btnCloseAttendanceModal');
+      const btnAttClear = document.getElementById('btnAttClear');
+      const btnDeleteStudent = document.getElementById('btnDeleteStudent');
+      const totalStudentsCard = document.getElementById('dashTotalStudentsCard');
+      const adminBackupSection = document.getElementById('adminBackupSection');
+      const numberSequenceSection = document.getElementById('numberSequenceSection');
 
       btnSettings?.classList.toggle('hidden', !canApprove);
+      adminBackupSection?.classList.toggle('hidden', role !== 'ADMIN');
+      numberSequenceSection?.classList.toggle('hidden', role !== 'ADMIN');
+      totalStudentsCard?.classList.toggle('hidden', role !== 'ADMIN');
+      // Destructive actions are visible and executable only for the Admin role.
+      btnAttClear?.classList.toggle('hidden', role !== 'ADMIN');
+      btnDeleteStudent?.classList.toggle('hidden', role !== 'ADMIN');
 
       if (role === 'ADMIN') {
-        btnAdd.classList.remove('hidden'); btnAtt.classList.remove('hidden'); btnHub.classList.remove('hidden');
+        btnAdd.classList.remove('hidden'); btnAtt.classList.remove('hidden'); btnHub?.classList.remove('hidden');
         mainEl.classList.remove('hidden'); accBtn?.classList.remove('hidden'); attCloseBtn?.classList.remove('hidden');
         totalsUnlocked = true; renderAll();
       } else if (role === 'FEES') {
-        btnAdd.classList.remove('hidden'); btnAtt.classList.add('hidden'); btnHub.classList.remove('hidden');
-        mainEl.classList.remove('hidden'); accBtn?.classList.add('hidden');
-        totalsUnlocked = false; closeModal('attendanceModal'); closeModal('accountDepModal'); renderAll();
+        // Fees users can also open Attendance; admin-only clear controls remain hidden.
+        btnAdd.classList.remove('hidden'); btnAtt.classList.remove('hidden'); btnHub?.classList.add('hidden');
+        mainEl.classList.remove('hidden'); accBtn?.classList.add('hidden'); attCloseBtn?.classList.remove('hidden');
+        totalsUnlocked = false; closeModal('accountDepModal'); renderAll();
       } else if (role === 'ATTENDANCE') {
-        btnAdd.classList.add('hidden'); btnAtt.classList.remove('hidden'); btnHub.classList.add('hidden');
+        btnAdd.classList.add('hidden'); btnAtt.classList.remove('hidden'); btnHub?.classList.add('hidden');
         mainEl.classList.add('hidden'); accBtn?.classList.add('hidden'); attCloseBtn?.classList.add('hidden');
         totalsUnlocked = false;
         document.getElementById('attDateInput').value = document.getElementById('attDateInput').value || todayISO();
@@ -1615,7 +1974,7 @@
       else appUsers.push(u);
       persistLocal(); renderUsersList();
       if (isCloudReady && db) {
-        try { await db.collection('users').doc(u.id).set(u, { merge: true }); } catch (e) {}
+        try { await db.collection('users').doc(u.id).set(u, { merge: true }); } catch (e) { console.error('User cloud save failed:', e); setSyncStatus(false, 'Cloud save failed'); }
       }
     }
 
@@ -1623,7 +1982,7 @@
       appUsers = appUsers.filter(x => x.id !== id);
       persistLocal(); renderUsersList();
       if (isCloudReady && db) {
-        try { await db.collection('users').doc(id).delete(); } catch (e) {}
+        try { await db.collection('users').doc(id).delete(); } catch (e) { console.error('User cloud delete failed:', e); setSyncStatus(false, 'Cloud save failed'); }
       }
     }
 
@@ -1771,19 +2130,24 @@
             expectedDate: stu.expectedDate,
             remark: stu.remark
           }, { merge: true });
-        } catch (e) {}
+        } catch (e) { console.error('Follow-up cloud save failed:', e); setSyncStatus(false, 'Cloud save failed'); }
       }
       showToast('Follow-up saved ✓');
     });
 
     document.getElementById('btnDeleteStudent')?.addEventListener('click', async () => {
+      // Runtime authorization guard; hiding the button alone is not sufficient.
+      if (currentRole !== 'ADMIN') {
+        showToast('Student delete karne ki permission sirf Admin ko hai');
+        return;
+      }
       if (!activeStudentId) return;
       const stu = students.find(x => x.id === activeStudentId);
       if (!stu || !confirm(`${stu.name || 'Student'} ko delete karna hai?`)) return;
       students = students.filter(x => x.id !== activeStudentId);
       persistLocal();
       if (isCloudReady && db) {
-        try { await db.collection('students').doc(activeStudentId).delete(); } catch (e) {}
+        try { await db.collection('students').doc(activeStudentId).delete(); } catch (e) { console.error('Student cloud delete failed:', e); setSyncStatus(false, 'Cloud save failed'); }
       }
       closeStuModal();
       renderAll();
@@ -1800,7 +2164,7 @@
       populateStudentModal(stu);
       renderAll();
       if (isCloudReady && db) {
-        try { await db.collection('students').doc(stu.id).set({ isLeft: stu.isLeft }, { merge: true }); } catch (e) {}
+        try { await db.collection('students').doc(stu.id).set({ isLeft: stu.isLeft }, { merge: true }); } catch (e) { console.error('Student status cloud save failed:', e); setSyncStatus(false, 'Cloud save failed'); }
       }
       showToast(stu.isLeft ? `${stu.name} marked Left` : `${stu.name} marked Active ✓`);
     });
@@ -1818,6 +2182,7 @@
       form.std.value = stu.std || '';
       form.name.value = stu.name || '';
       form.mobile.value = stu.mobile || '';
+      form.remark.value = stu.remark || '';
       const bVal = String(stu.desk || 'GSEB').toUpperCase();
       form.desk.value = ['GSEB', 'CBSE', 'ICSE'].includes(bVal) ? bVal : 'GSEB';
       form.inst1.value = Number(stu.inst1 || 0);
@@ -1839,6 +2204,7 @@
       editingStudentId = null;
       const form = document.getElementById('addStudentForm');
       form.reset();
+      form.grNo.value = getNextGrNo();
       if (form.extraAmount) form.extraAmount.value = 0;
       if (form.discountAmount) form.discountAmount.value = 0;
       if (form.discountPercent) form.discountPercent.value = 0;
@@ -1859,6 +2225,7 @@
         name: String(fd.get('name') || '').trim(),
         mobile: String(fd.get('mobile') || '').trim(),
         desk: String(fd.get('desk') || '').trim(),
+        remark: String(fd.get('remark') || '').trim(),
         inst1: Number(fd.get('inst1') || 0),
         inst2: Number(fd.get('inst2') || 0),
         inst3: Number(fd.get('inst3') || 0),
@@ -1872,6 +2239,12 @@
         discountPercent: Number(fd.get('discountPercent') || 0)
       };
       if (!data.name) return;
+      if (isGrNoAlreadyUsed(data.grNo, editingStudentId)) {
+        showToast(`GR No ${data.grNo} pehle se kisi student ko assigned hai`);
+        e.target.elements.grNo.focus();
+        return;
+      }
+      if (!editingStudentId) syncGrSequenceFromValue(data.grNo);
 
       if (editingStudentId) {
         const stu = students.find(x => x.id === editingStudentId);
@@ -1880,7 +2253,7 @@
           persistLocal();
           renderAll();
           if (isCloudReady && db) {
-            try { await db.collection('students').doc(stu.id).set(stu, { merge: true }); } catch (err) {}
+            try { await db.collection('students').doc(stu.id).set(stu, { merge: true }); } catch (err) { console.error('Student cloud update failed:', err); setSyncStatus(false, 'Cloud save failed'); }
           }
           showToast(`${stu.name} updated ✓`);
         }
@@ -1893,7 +2266,7 @@
         id: 's_' + Date.now(),
         ...data,
         paid1: 0, paid2: 0, paid3: 0, paid4: 0,
-        responseStatus: '', expectedDate: '', remark: '',
+        responseStatus: '', expectedDate: '', remark: data.remark || '',
         payments: [],
         isLeft: false
       };
@@ -1935,9 +2308,57 @@
       });
       persistLocal(); renderAttendanceList();
       if (isCloudReady && db && Object.keys(updates).length > 0) {
-        try { await db.collection('attendance').doc(dateKey).set(updates, { merge: true }); } catch (e) {}
+        try { await db.collection('attendance').doc(dateKey).set(updates, { merge: true }); } catch (e) { console.error('Attendance cloud update failed:', e); setSyncStatus(false, 'Cloud save failed'); }
       }
       showToast('All marked Present ✓');
+    });
+
+    document.getElementById('btnAttClear')?.addEventListener('click', async () => {
+      // Extra runtime guard: non-admin users cannot clear attendance even if UI is manipulated.
+      if (currentRole !== 'ADMIN') {
+        showToast('Sirf Admin attendance clear kar sakta hai');
+        return;
+      }
+
+      const dateKey = document.getElementById('attDateInput').value || todayISO();
+      const stdFilter = document.getElementById('attStdFilter').value || 'ALL';
+      const scopeText = stdFilter === 'ALL' ? 'selected date ke sabhi students' : `Std ${stdFilter} ke students`;
+      if (!window.confirm(`${dateKey} ki ${scopeText} ki attendance clear karni hai? Ye action undo nahi hoga.`)) return;
+
+      const dayMap = attendanceByDate[dateKey] || {};
+      const targetIds = students
+        .filter(st => !st.isLeft && (stdFilter === 'ALL' || st.std === stdFilter))
+        .map(st => st.id);
+
+      if (stdFilter === 'ALL') {
+        delete attendanceByDate[dateKey];
+      } else {
+        targetIds.forEach(id => { delete dayMap[id]; });
+        if (Object.keys(dayMap).length === 0) delete attendanceByDate[dateKey];
+        else attendanceByDate[dateKey] = dayMap;
+      }
+
+      persistLocal();
+      renderAttendanceList();
+
+      if (isCloudReady && db) {
+        try {
+          const attendanceRef = db.collection('attendance').doc(dateKey);
+          if (stdFilter === 'ALL') {
+            await attendanceRef.delete();
+          } else if (targetIds.length > 0) {
+            const deletions = {};
+            targetIds.forEach(id => { deletions[id] = firebase.firestore.FieldValue.delete(); });
+            await attendanceRef.update(deletions);
+          }
+        } catch (e) {
+          console.error('Attendance clear cloud update failed:', e);
+          setSyncStatus(false, 'Cloud clear failed');
+          showToast('Local attendance clear hui, lekin cloud sync fail hua');
+          return;
+        }
+      }
+      showToast('Selected attendance clear ho gayi ✓');
     });
 
     // Attendance WhatsApp Report (Absent Students Only)
@@ -2037,7 +2458,7 @@
       if (replaceAll) {
         if (isCloudReady && db) {
           for (const oldStu of students) {
-            try { await db.collection('students').doc(oldStu.id).delete(); } catch (e) {}
+            try { await db.collection('students').doc(oldStu.id).delete(); } catch (e) { console.error('Student cloud delete failed:', e); setSyncStatus(false, 'Cloud save failed'); }
           }
         }
         students = [];
@@ -2077,7 +2498,7 @@
             ...((extraRaw !== undefined && extraRaw !== '') ? { extraAmount: Math.max(0, Number(extraRaw) || 0) } : {})
           });
           if (isCloudReady && db) {
-            try { await db.collection('students').doc(existing.id).set(existing, { merge: true }); } catch (e) {}
+            try { await db.collection('students').doc(existing.id).set(existing, { merge: true }); } catch (e) { console.error('Imported student cloud update failed:', e); setSyncStatus(false, 'Cloud save failed'); }
           }
           updated++;
         } else {
@@ -2092,7 +2513,7 @@
           };
           students.push(newStu);
           if (isCloudReady && db) {
-            try { await db.collection('students').doc(newStu.id).set(newStu); } catch (e) {}
+            try { await db.collection('students').doc(newStu.id).set(newStu); } catch (e) { console.error('Imported student cloud save failed:', e); setSyncStatus(false, 'Cloud save failed'); }
           }
           added++;
         }
@@ -2207,9 +2628,179 @@
       const exp = { id: 'e_' + Date.now(), title, amount, mode, date: todayISO() };
       expenses.unshift(exp); persistLocal(); renderDashboard();
       if (isCloudReady && db) {
-        try { await db.collection('expenses').doc(exp.id).set(exp); } catch (err) {}
+        try { await db.collection('expenses').doc(exp.id).set(exp); } catch (err) { console.error('Expense cloud save failed:', err); setSyncStatus(false, 'Cloud save failed'); }
       }
       e.target.reset(); showToast('Expense save ho gaya ✓');
+    });
+
+
+    // ===== ADMIN DATA BACKUP / RESTORE =====
+    function createAppBackupPayload() {
+      return {
+        app: 'Athenas Fee Collection',
+        schemaVersion: 1,
+        exportedAt: new Date().toISOString(),
+        data: {
+          students, expenses, attendanceByDate, appUsers, receipts, lastReceiptNo,
+          feeStructures, receiptSequenceNo, receiptStartNo: RECEIPT_SEQUENCE_START,
+          grSequenceNo, grStartNo: GR_SEQUENCE_START, userPasswords: USER_PASSWORDS
+        }
+      };
+    }
+
+    function downloadAppBackup() {
+      if (currentRole !== 'ADMIN') { showToast('Backup sirf Admin le sakta hai'); return; }
+      try {
+        const payload = createAppBackupPayload();
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Athenas_Fee_Backup_${todayISO()}.json`;
+        document.body.appendChild(a); a.click(); a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Backup download ho gaya ✓');
+      } catch (err) {
+        console.error('Backup export failed:', err);
+        showToast('Backup create nahi hua');
+      }
+    }
+
+    async function restoreFirestoreCollection(name, rows) {
+      const ref = db.collection(name);
+      const existing = await ref.get();
+      const operations = [];
+      existing.forEach(d => operations.push({ type: 'delete', ref: d.ref }));
+      (rows || []).forEach(row => {
+        if (!row || !row.id) return;
+        const { id, ...data } = row;
+        operations.push({ type: 'set', ref: ref.doc(String(id)), data });
+      });
+      for (let i = 0; i < operations.length; i += 400) {
+        const batch = db.batch();
+        operations.slice(i, i + 400).forEach(op => {
+          if (op.type === 'delete') batch.delete(op.ref);
+          else batch.set(op.ref, op.data);
+        });
+        await batch.commit();
+      }
+    }
+
+    async function restoreAppBackupFile(file) {
+      if (currentRole !== 'ADMIN') { showToast('Restore sirf Admin kar sakta hai'); return; }
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        const d = parsed && parsed.data;
+        if (parsed?.app !== 'Athenas Fee Collection' || parsed?.schemaVersion !== 1 || !d ||
+            !Array.isArray(d.students) || !Array.isArray(d.expenses) ||
+            !d.attendanceByDate || !Array.isArray(d.appUsers) ||
+            !Array.isArray(d.receipts) || !Array.isArray(d.feeStructures)) {
+          throw new Error('Invalid backup file');
+        }
+        if (!window.confirm('Restore karne se current app data replace ho jayega. Kya aap continue karna chahte hain?')) return;
+
+        students = d.students;
+        expenses = d.expenses;
+        attendanceByDate = d.attendanceByDate;
+        appUsers = d.appUsers;
+        receipts = d.receipts;
+        feeStructures = d.feeStructures;
+        lastReceiptNo = Number(d.lastReceiptNo) || 0;
+        RECEIPT_SEQUENCE_START = Number(d.receiptStartNo) || 1829;
+        receiptSequenceNo = Number(d.receiptSequenceNo ?? (RECEIPT_SEQUENCE_START - 1)) || (RECEIPT_SEQUENCE_START - 1);
+        GR_SEQUENCE_START = Number(d.grStartNo) || 1;
+        grSequenceNo = Number(d.grSequenceNo ?? (GR_SEQUENCE_START - 1)) || (GR_SEQUENCE_START - 1);
+        if (d.userPasswords && d.userPasswords.ADMIN) {
+          USER_PASSWORDS = {
+            ADMIN: String(d.userPasswords.ADMIN),
+            FEES: String(d.userPasswords.FEES || '1234'),
+            ATTENDANCE: String(d.userPasswords.ATTENDANCE || '1234')
+          };
+          TOTALS_PASSWORD = USER_PASSWORDS.ADMIN;
+          localStorage.setItem(LS_PASSWORDS, JSON.stringify(USER_PASSWORDS));
+        }
+        persistLocal();
+        localStorage.setItem(LS_FEE_STRUCT, JSON.stringify(feeStructures));
+        renderAll();
+
+        if (isCloudReady && db) {
+          await restoreFirestoreCollection('students', students);
+          await restoreFirestoreCollection('expenses', expenses);
+          await restoreFirestoreCollection('users', appUsers);
+          await restoreFirestoreCollection('receipts', receipts);
+          await restoreFirestoreCollection('feeStructures', feeStructures.map((row, index) => ({
+            ...row,
+            id: `${String(row.board || 'GSEB').toUpperCase()}_${encodeURIComponent(String(row.std || index).trim().toLowerCase())}`
+          })));
+          const attRows = Object.entries(attendanceByDate).map(([id, value]) => ({ id, ...value }));
+          await restoreFirestoreCollection('attendance', attRows);
+          await db.collection('settings').doc('passwords').set(USER_PASSWORDS);
+          await db.collection('settings').doc('receiptMeta').set({ lastNo: lastReceiptNo, sequenceNo: receiptSequenceNo }, { merge: true });
+          await db.collection('settings').doc('numberSequences').set({
+            receiptStartNo: RECEIPT_SEQUENCE_START, receiptSequenceNo,
+            grStartNo: GR_SEQUENCE_START, grSequenceNo
+          }, { merge: true });
+        }
+        renderAll();
+        showToast(isCloudReady ? 'Backup restore aur cloud sync complete ✓' : 'Backup local data mein restore ho gaya ✓');
+      } catch (err) {
+        console.error('Backup restore failed:', err);
+        showToast('Restore fail hua: backup file ya cloud connection check karein');
+      }
+    }
+
+    document.getElementById('btnCreateBackup')?.addEventListener('click', downloadAppBackup);
+    document.getElementById('btnChooseRestore')?.addEventListener('click', () => {
+      if (currentRole !== 'ADMIN') return;
+      document.getElementById('backupRestoreFile')?.click();
+    });
+    document.getElementById('backupRestoreFile')?.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (file) restoreAppBackupFile(file);
+      e.target.value = '';
+    });
+
+
+    document.getElementById('btnSaveNumberSequences')?.addEventListener('click', async () => {
+      if (currentRole !== 'ADMIN') { showToast('Number settings sirf Admin change kar sakta hai'); return; }
+      const receiptStart = Number(document.getElementById('settingReceiptStartNo')?.value);
+      const grStart = Number(document.getElementById('settingGrStartNo')?.value);
+      if (!Number.isSafeInteger(receiptStart) || receiptStart < 1 ||
+          !Number.isSafeInteger(grStart) || grStart < 1) {
+        showToast('Dono starting numbers 1 ya usse bade whole numbers hone chahiye');
+        return;
+      }
+      if (isReceiptNoAlreadyUsed(String(receiptStart))) {
+        showToast(`Receipt No ${receiptStart} already used hai. Koi unused starting number dein.`);
+        return;
+      }
+      if (isGrNoAlreadyUsed(String(grStart))) {
+        showToast(`GR No ${grStart} already used hai. Koi unused starting number dein.`);
+        return;
+      }
+      RECEIPT_SEQUENCE_START = receiptStart;
+      receiptSequenceNo = receiptStart - 1;
+      GR_SEQUENCE_START = grStart;
+      grSequenceNo = grStart - 1;
+      localStorage.setItem(LS_RECEIPT_SEQUENCE_NO, String(receiptSequenceNo));
+      localStorage.setItem(LS_GR_SEQUENCE_NO, String(grSequenceNo));
+      if (isCloudReady && db) {
+        try {
+          await db.collection('settings').doc('numberSequences').set({
+            receiptStartNo: RECEIPT_SEQUENCE_START,
+            receiptSequenceNo,
+            grStartNo: GR_SEQUENCE_START,
+            grSequenceNo,
+            updatedAt: new Date().toISOString()
+          });
+        } catch (err) {
+          console.error('Number settings cloud save failed:', err);
+          showToast('Cloud sync fail hua. Connection check karein.');
+          return;
+        }
+      }
+      showToast(`Next Receipt: ${getNextReceiptNo()} • Next GR: ${getNextGrNo()} ✓`);
     });
 
     // Settings Modal
@@ -2219,6 +2810,8 @@
       document.getElementById('setAdminPwd').value = USER_PASSWORDS.ADMIN;
       document.getElementById('setFeesPwd').value = USER_PASSWORDS.FEES;
       document.getElementById('setAttPwd').value = USER_PASSWORDS.ATTENDANCE;
+      document.getElementById('settingReceiptStartNo').value = getNextReceiptNo();
+      document.getElementById('settingGrStartNo').value = getNextGrNo();
       document.getElementById('settingsPasswordForm').classList.toggle('hidden', currentRole !== 'ADMIN');
       renderUsersList(); openModal('settingsModal');
     });
@@ -2236,7 +2829,7 @@
       USER_PASSWORDS = newPwds; TOTALS_PASSWORD = newPwds.ADMIN;
       try { localStorage.setItem(LS_PASSWORDS, JSON.stringify(USER_PASSWORDS)); } catch (err) {}
       if (isCloudReady && db) {
-        try { await db.collection('settings').doc('passwords').set(newPwds, { merge: true }); } catch (err) {}
+        try { await db.collection('settings').doc('passwords').set(newPwds, { merge: true }); } catch (err) { console.error('Settings cloud save failed:', err); setSyncStatus(false, 'Cloud save failed'); }
       }
       showToast('Passwords saved ✓');
     });
@@ -2316,17 +2909,91 @@
       }
     });
 
+    function normalizeUniqueKey(value) {
+      return String(value ?? '').trim().toLocaleLowerCase();
+    }
+
+    function getMaxUsedNumericGrNo() {
+      let max = Number(grSequenceNo) || 0;
+      students.forEach(s => {
+        const raw = String(s.grNo ?? '').trim();
+        if (/^\d+$/.test(raw)) max = Math.max(max, Number(raw) || 0);
+      });
+      return max;
+    }
+
+    function getNextGrNo() {
+      let candidate = Math.max(Number(GR_SEQUENCE_START) || 1, Number(grSequenceNo || 0) + 1);
+      while (isGrNoAlreadyUsed(String(candidate))) candidate += 1;
+      return String(candidate);
+    }
+
+    function syncGrSequenceFromValue(value) {
+      const raw = String(value ?? '').trim();
+      if (/^\d+$/.test(raw)) grSequenceNo = Math.max(Number(grSequenceNo) || 0, Number(raw) || 0);
+      try { localStorage.setItem(LS_GR_SEQUENCE_NO, String(grSequenceNo)); } catch (_) {}
+    }
+
+    function isGrNoAlreadyUsed(grNo, excludeStudentId = null) {
+      const key = normalizeUniqueKey(grNo);
+      if (!key) return false;
+      return students.some(s =>
+        s.id !== excludeStudentId && normalizeUniqueKey(s.grNo) === key
+      );
+    }
+
+    function isReceiptNoAlreadyUsed(receiptNo, excludeStudentId = null, excludeReceiptId = null) {
+      const key = normalizeUniqueKey(receiptNo);
+      if (!key) return false;
+
+      const inReceiptRegister = receipts.some(r =>
+        r.id !== excludeReceiptId &&
+        normalizeUniqueKey(r.recipeNo ?? r.receiptNo) === key &&
+        !(excludeStudentId && normalizeUniqueKey(r.grNo) === normalizeUniqueKey(
+          students.find(s => s.id === excludeStudentId)?.grNo
+        ))
+      );
+      if (inReceiptRegister) return true;
+
+      return students.some(s => {
+        if (s.id === excludeStudentId) return false;
+        if (normalizeUniqueKey(s.lastReceiptNo) === key) return true;
+        return Array.isArray(s.payments) && s.payments.some(p =>
+          normalizeUniqueKey(p.recipeNo ?? p.receiptNo) === key
+        );
+      });
+    }
+
+    function getMaxUsedReceiptNo() {
+      let max = Number(lastReceiptNo) || 0;
+      const consider = value => {
+        const raw = String(value ?? '').trim();
+        if (/^\d+$/.test(raw)) max = Math.max(max, Number(raw) || 0);
+      };
+      receipts.forEach(r => consider(r.recipeNo ?? r.receiptNo));
+      students.forEach(s => {
+        consider(s.lastReceiptNo);
+        (Array.isArray(s.payments) ? s.payments : []).forEach(p => consider(p.recipeNo ?? p.receiptNo));
+      });
+      return max;
+    }
+
     function getNextReceiptNo() {
-      return lastReceiptNo > 0 ? String(lastReceiptNo + 1) : '';
+      let candidate = Math.max(RECEIPT_SEQUENCE_START, Number(receiptSequenceNo || 0) + 1);
+      // Preserve uniqueness even when old receipts use numbers in the new sequence range.
+      while (isReceiptNoAlreadyUsed(String(candidate))) candidate += 1;
+      return String(candidate);
     }
 
     async function syncLastReceiptNoIfNumeric(val) {
-      const num = parseInt(String(val || '').replace(/\D/g, ''), 10);
-      if (!Number.isNaN(num) && num > lastReceiptNo) {
-        lastReceiptNo = num;
+      const raw = String(val || '').trim();
+      const num = /^\d+$/.test(raw) ? Number(raw) : NaN;
+      if (Number.isSafeInteger(num)) {
+        receiptSequenceNo = Math.max(receiptSequenceNo, num);
+        if (num > lastReceiptNo) lastReceiptNo = num;
         persistLocal();
         if (isCloudReady && db) {
-          try { await db.collection('settings').doc('receiptMeta').set({ lastNo: lastReceiptNo }, { merge: true }); } catch (e) {}
+          try { await db.collection('settings').doc('receiptMeta').set({ lastNo: lastReceiptNo, sequenceNo: receiptSequenceNo }, { merge: true }); } catch (e) {}
         }
       }
     }
@@ -2370,6 +3037,13 @@
       const mode = document.getElementById('payModeInput').value || 'Cash';
       const date = document.getElementById('payDateInput').value || todayISO();
       if (!recipeNo) { showToast('Recipe no dalein'); return; }
+      if (isReceiptNoAlreadyUsed(recipeNo)) {
+        showToast(`Receipt No ${recipeNo} pehle se use ho chuka hai. Next number ${getNextReceiptNo()} hai.`);
+        const recInput = document.getElementById('payReceiptNoInput');
+        recInput.value = getNextReceiptNo();
+        recInput.focus();
+        return;
+      }
       if (amt <= 0) { showToast('Sahi amount dalein'); return; }
 
       // Auto-adjust remaining amount across installments 1..4
@@ -2421,7 +3095,7 @@
         try {
           await db.collection('students').doc(stu.id).set(stu, { merge: true });
           await db.collection('receipts').doc(recObj.id).set(recObj);
-        } catch (err) {}
+        } catch (err) { console.error('Payment/receipt cloud save failed:', err); setSyncStatus(false, 'Cloud save failed'); }
       }
       pendingPayment = null;
       closeModal('paymentModal');
@@ -2574,11 +3248,15 @@
       if (!stu) return;
       const newNo = String(document.getElementById('rReceiptNoInput').value || '').trim();
       if (!newNo) { showToast('Recipe no dalein'); return; }
+      if (isReceiptNoAlreadyUsed(newNo, stu.id)) {
+        showToast(`Receipt No ${newNo} kisi aur student ke liye use ho chuka hai`);
+        return;
+      }
       stu.lastReceiptNo = newNo;
       await syncLastReceiptNoIfNumeric(newNo);
       persistLocal();
       if (isCloudReady && db) {
-        try { await db.collection('students').doc(stu.id).set({ lastReceiptNo: newNo }, { merge: true }); } catch (e) {}
+        try { await db.collection('students').doc(stu.id).set({ lastReceiptNo: newNo }, { merge: true }); } catch (e) { console.error('Receipt number cloud update failed:', e); setSyncStatus(false, 'Cloud save failed'); }
       }
       openReceiptModal(stu);
       showToast(`Recipe no updated to ${newNo} ✓`);
@@ -3112,11 +3790,29 @@
           updatedStudents.push(stu);
         }
 
+        // Receipt Desk / Excel is an authoritative numbering input:
+        // continue the next automatic receipt after the highest number saved here.
+        const receiptDeskMax = parsed.reduce((max, r) => {
+          const raw = String(r.recipeNo || '').trim();
+          return /^\d+$/.test(raw) ? Math.max(max, Number(raw) || 0) : max;
+        }, Number(receiptSequenceNo) || (RECEIPT_SEQUENCE_START - 1));
+        receiptSequenceNo = Math.max(Number(receiptSequenceNo) || 0, receiptDeskMax);
         for (const r of parsed) {
           await syncLastReceiptNoIfNumeric(r.recipeNo);
         }
 
         persistLocal();
+        if (isCloudReady && db) {
+          try {
+            await db.collection('settings').doc('receiptMeta').set({
+              lastNo: lastReceiptNo,
+              sequenceNo: receiptSequenceNo
+            }, { merge: true });
+          } catch (err) {
+            console.error('Receipt Desk sequence sync failed:', err);
+            setSyncStatus(false, 'Receipt numbering sync failed');
+          }
+        }
         renderAll();
 
         if (activeStudentId && affectedIds.has(activeStudentId)) {
@@ -3301,16 +3997,16 @@
     });
     // Naya student: Std + Board dalte hi Fee Structure Desk se fees auto-fill
     function autoFillFeesFromStructure() {
-      if (editingStudentId) return;
+      if (editingStudentId) return false;
       const f = document.getElementById('addStudentForm');
-      if (!f) return;
+      if (!f) return false;
       const n = (v) => String(v || '').trim().toLowerCase().replace(/^(\d+)\s*(st|nd|rd|th)$/, '$1');
       const std = n(f.std.value);
-      if (!std) return;
+      if (!std) return false;
       const board = String(f.desk.value || 'GSEB').toUpperCase();
       const m = feeStructures.find(r => n(r.std) === std && String(r.board).toUpperCase() === board)
         || feeStructures.find(r => n(r.std) === std);
-      if (!m) return;
+      if (!m) return false;
       f.inst1.value = Number(m.inst1) || 0;
       f.inst2.value = Number(m.inst2) || 0;
       f.inst3.value = Number(m.inst3) || 0;
@@ -3319,9 +4015,22 @@
       const pct = Number(f.discountPercent.value) || 0;
       if (pct > 0) f.discountAmount.value = Math.round((gross * pct) / 100);
       updateAddDiscountHint();
+      return true;
     }
-    document.querySelector('#addStudentForm input[name="std"]')?.addEventListener('input', autoFillFeesFromStructure);
-    document.querySelector('#addStudentForm select[name="desk"]')?.addEventListener('change', autoFillFeesFromStructure);
+    const addStdInput = document.querySelector('#addStudentForm input[name="std"]');
+    const addBoardInput = document.querySelector('#addStudentForm select[name="desk"]');
+    ['input', 'change', 'blur'].forEach(evt => addStdInput?.addEventListener(evt, autoFillFeesFromStructure));
+    ['input', 'change'].forEach(evt => addBoardInput?.addEventListener(evt, autoFillFeesFromStructure));
+    document.getElementById('btnRefreshAddFees')?.addEventListener('click', () => {
+      const refreshed = autoFillFeesFromStructure();
+      if (refreshed) {
+        showToast('Fee Structure se installments refresh ho gayi ✓');
+      } else {
+        const f = document.getElementById('addStudentForm');
+        const std = String(f?.std?.value || '').trim();
+        showToast(std ? `Std ${std} ke liye selected board ki fee structure nahi mili` : 'Pehle Standard select karein');
+      }
+    });
 
     document.getElementById('addExtraAmt')?.addEventListener('input', updateAddDiscountHint);
     ['inst1', 'inst2', 'inst3', 'inst4', 'cnt1', 'cnt2', 'cnt3', 'cnt4'].forEach(nm => {
@@ -3531,6 +4240,30 @@
 
       feeStructures = rows;
       try { localStorage.setItem(LS_FEE_STRUCT, JSON.stringify(feeStructures)); } catch (e) {}
+      if (isCloudReady && db) {
+        try {
+          const existingSnap = await db.collection('feeStructures').get();
+          const nextKeys = new Set();
+          const batch = db.batch();
+          feeStructures.forEach((row) => {
+            const key = `${String(row.board || 'GSEB').toUpperCase()}_${encodeURIComponent(String(row.std || '').trim().toLowerCase())}`;
+            nextKeys.add(key);
+            batch.set(db.collection('feeStructures').doc(key), {
+              board: String(row.board || 'GSEB').toUpperCase(),
+              std: String(row.std || '').trim(),
+              inst1: Number(row.inst1) || 0, inst2: Number(row.inst2) || 0,
+              inst3: Number(row.inst3) || 0, inst4: Number(row.inst4) || 0,
+              date2: row.date2 || '', date3: row.date3 || '', date4: row.date4 || ''
+            });
+          });
+          existingSnap.forEach((d) => { if (!nextKeys.has(d.id)) batch.delete(d.ref); });
+          await batch.commit();
+        } catch (e) {
+          console.error('Fee structure cloud save failed:', e);
+          setSyncStatus(false, 'Fee structure cloud save failed');
+          showToast('Fee structure local save hui, cloud sync fail hua');
+        }
+      }
 
       let updatedCount = 0;
       const updatedStudents = [];

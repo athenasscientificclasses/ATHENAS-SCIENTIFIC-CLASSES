@@ -16,6 +16,7 @@
 
   <!-- SheetJS for Excel / CSV Import & Export -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 
   <!-- Firebase SDK (v10 Compat for direct browser real-time sync) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -38,6 +39,14 @@
     .animate-modal {
       animation: fadeInUp 0.2s ease-out forwards;
     }
+    .side-drawer { visibility: hidden; transition: visibility 0s .25s; }
+    .side-drawer.open { visibility: visible; transition: none; }
+    .drawer-backdrop { opacity: 0; transition: opacity .25s ease; }
+    .drawer-panel { transform: translateX(100%); transition: transform .25s ease; }
+    .side-drawer.open .drawer-backdrop { opacity: 1; }
+    .side-drawer.open .drawer-panel { transform: none; }
+    body.app-locked > .side-drawer { display: none; }
+    @media (prefers-reduced-motion: reduce) { .side-drawer, .side-drawer * { transition: none !important; } }
     @media print {
       body * { visibility: hidden !important; }
       #receiptPrintArea, #receiptPrintArea * { visibility: visible !important; }
@@ -269,8 +278,8 @@
 
   <!-- Top Navigation Header -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
         <div class="w-11 h-11 rounded-2xl bg-[#0b0b14] border border-[#2E1A6B]/40 flex items-center justify-center shadow-md shrink-0 p-1">
           <!-- Athenas Scientific Classes Exact Puzzle Head Logo -->
           <svg viewBox="0 0 260 280" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
@@ -291,56 +300,99 @@
         </div>
       </div>
 
-      <!-- Primary Action Buttons -->
-      <div class="flex items-center gap-2">
-        <button id="btnToggleMainMenu" type="button" aria-expanded="false" aria-controls="mainActionMenu"
-          class="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-bold rounded-xl bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition active:scale-95">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
-          <span>Menu</span>
-          <svg id="mainMenuChevron" class="w-3.5 h-3.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
+      <!-- Sync + Menu Buttons -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnManualSync" type="button" aria-label="Sync now" title="Sync now"
+          class="w-10 h-10 flex items-center justify-center rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 transition active:scale-95 disabled:opacity-60">
+          <svg id="manualSyncIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992V4.356M2.985 19.644v-4.992h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182"/></svg>
         </button>
-      </div>
-      <div id="mainActionMenu" class="hidden mt-2 p-2 rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div class="flex items-center gap-2 flex-wrap">
-
-        <button id="btnAddStudent" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-[#342670] hover:bg-[#261b54] text-white shadow-sm transition active:scale-95">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-          <span>Add Student</span>
+        <button id="btnToggleMainMenu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mainActionMenu"
+          class="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition active:scale-95">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
         </button>
-
-        <button id="btnOpenAttendance" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-[#FFD60A] hover:bg-[#eab308] text-slate-900 shadow-sm transition active:scale-95">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-          <span>Attendance</span>
-        </button>
-
-        <button id="btnOpenAccountDep" type="button" data-toggle-lock
-          class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition active:scale-95">
-          <svg class="w-4 h-4 text-indigo-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/>
-          </svg>
-          <span>Account Dep</span>
-        </button>
-
-
-
-        <button id="btnOpenImpExpHub" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-[#06D6B0] hover:bg-[#05b897] text-slate-900 shadow-sm transition active:scale-95">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/></svg>
-          <span>Import / Export</span>
-        </button>
-
-        <button id="btnOpenSettings" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-[#0b0b14] hover:bg-slate-800 text-white shadow-sm transition active:scale-95" title="Admin Settings">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-          <span class="hidden sm:inline">Settings</span>
-        </button>
-
-        <button id="btnLogoutUser" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-slate-100 hover:bg-[#FF4D6D]/10 text-slate-700 hover:text-[#FF4D6D] border border-slate-200 transition active:scale-95" title="Switch User / Logout">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/></svg>
-          <span class="hidden sm:inline">Logout</span>
-        </button>
-        </div>
       </div>
     </div>
   </header>
+
+  <!-- Right Side Drawer: Quick Menu -->
+  <div id="mainActionMenu" class="side-drawer fixed inset-0 z-50">
+    <div data-drawer-close class="drawer-backdrop absolute inset-0 bg-slate-900/55"></div>
+    <aside role="dialog" aria-modal="true" aria-label="Quick Menu" class="drawer-panel absolute top-0 right-0 h-full w-[330px] max-w-[92vw] flex flex-col bg-white rounded-l-3xl overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between gap-3 px-5 py-4 bg-[#0b0b14]">
+        <div>
+          <h2 class="text-sm font-extrabold text-white">Quick Menu</h2>
+          <p class="text-[11px] font-bold text-[#3CD3B7]">Athenas Scientific Classes</p>
+        </div>
+        <button id="btnCloseDrawer" data-drawer-close type="button" aria-label="Close menu" class="w-9 h-9 flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <nav class="flex-1 overflow-y-auto p-4 flex flex-col gap-2.5">
+    <!-- 1. Modern Dashboard Overview -->
+    <section id="drawerStats" class="dash-overview shrink-0">
+      <div class="dash-summary-grid" style="display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;width:100%;">
+        <article id="dashTotalStudentsCard" class="dash-stat-card dash-stat-students hidden">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="dash-stat-label">Total Students</p>
+              <p id="statTotalStudents" class="dash-stat-value">0</p>
+              <p id="statPaidCount" class="dash-stat-foot">0 Fully Paid</p>
+            </div>
+            <span class="dash-stat-icon bg-indigo-100 text-indigo-700">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2m16 0v-2a4 4 0 00-3-3.87M10 11a4 4 0 100-8 4 4 0 000 8zm10-4a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            </span>
+          </div>
+          <div class="dash-stat-bottom"><span class="dash-stat-dot bg-indigo-500"></span><span>Registered learners</span></div>
+        </article>
+        <article id="dashPendingCard" class="dash-stat-card dash-stat-pending">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="dash-stat-label">Total Pending Fees</p>
+              <p id="statTotalPending" class="dash-stat-value text-rose-600">₹0</p>
+              <p id="statPendingCount" class="dash-stat-foot">0 Students Pending</p>
+            </div>
+            <span class="dash-stat-icon bg-rose-100 text-rose-700">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </span>
+          </div>
+          <div class="dash-stat-bottom"><span class="dash-stat-dot bg-rose-500"></span><span>Amount awaiting collection</span></div>
+        </article>
+      </div>
+    </section>
+      <button id="btnAddStudent" type="button" class="w-full shrink-0 flex items-center gap-3 px-3.5 py-3 text-sm font-bold text-left rounded-2xl transition active:scale-[0.98] bg-[#342670] hover:bg-[#261b54] text-white">
+        <span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 bg-white/15"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg></span>
+        <span>Add Student</span>
+      </button>
+      <button id="btnOpenAttendance" type="button" class="w-full shrink-0 flex items-center gap-3 px-3.5 py-3 text-sm font-bold text-left rounded-2xl transition active:scale-[0.98] bg-[#FFD60A] hover:bg-[#f2ca00] text-slate-900">
+        <span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 bg-black/10"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>
+        <span>Attendance</span>
+      </button>
+      <button id="btnOpenAccountDep" type="button" data-toggle-lock class="w-full shrink-0 flex items-center gap-3 px-3.5 py-3 text-sm font-bold text-left rounded-2xl transition active:scale-[0.98] bg-slate-900 hover:bg-slate-800 text-white">
+        <span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 bg-indigo-400/20 text-indigo-300"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/>
+          </svg></span>
+        <span>Account Dep</span>
+      </button>
+      <button id="btnOpenImpExpHub" type="button" class="w-full shrink-0 flex items-center gap-3 px-3.5 py-3 text-sm font-bold text-left rounded-2xl transition active:scale-[0.98] bg-[#3ED9B3] hover:bg-[#2fc7a2] text-slate-900">
+        <span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 bg-black/10"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/></svg></span>
+        <span>Import / Export</span>
+      </button>
+      <button id="btnOpenReceiptView" type="button" class="w-full shrink-0 flex items-center gap-3 px-3.5 py-3 text-sm font-bold text-left rounded-2xl transition active:scale-[0.98] bg-emerald-600 hover:bg-emerald-700 text-white">
+        <span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 bg-white/15"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 3h12v18l-3-2-3 2-3-2-3 2V3zm3 5h6m-6 4h6"/></svg></span>
+        <span>Receipts</span>
+      </button>
+      <div class="border-t border-slate-200 shrink-0"></div>
+      <button id="btnOpenSettings" type="button" class="w-full shrink-0 flex items-center gap-3 px-3.5 py-3 text-sm font-bold text-left rounded-2xl transition active:scale-[0.98] bg-slate-100 hover:bg-slate-200 text-slate-900">
+        <span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 bg-slate-900 text-white"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg></span>
+        <span>Settings</span>
+      </button>
+      <button id="btnLogoutUser" type="button" class="w-full shrink-0 flex items-center gap-3 px-3.5 py-3 text-sm font-bold text-left rounded-2xl transition active:scale-[0.98] bg-rose-50 hover:bg-rose-100 border border-rose-200 text-[#e8476a]">
+        <span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 bg-rose-100"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/></svg></span>
+        <span>Logout</span>
+      </button>
+      </nav>
+    </aside>
+  </div>
 
   <!-- Main Content Container -->
   <main class="max-w-7xl mx-auto px-3 sm:px-6 py-5 space-y-5">
@@ -368,38 +420,6 @@
         </button>
       </div>
       <div id="reminderList" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
-    </section>
-
-    <!-- 1. Modern Dashboard Overview -->
-    <section class="dash-overview space-y-4">
-      <div class="dash-summary-grid" style="display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;width:100%;">
-        <article id="dashTotalStudentsCard" class="dash-stat-card dash-stat-students hidden">
-          <div class="flex items-start justify-between gap-3">
-            <div>
-              <p class="dash-stat-label">Total Students</p>
-              <p id="statTotalStudents" class="dash-stat-value">0</p>
-              <p id="statPaidCount" class="dash-stat-foot">0 Fully Paid</p>
-            </div>
-            <span class="dash-stat-icon bg-indigo-100 text-indigo-700">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2m16 0v-2a4 4 0 00-3-3.87M10 11a4 4 0 100-8 4 4 0 000 8zm10-4a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-            </span>
-          </div>
-          <div class="dash-stat-bottom"><span class="dash-stat-dot bg-indigo-500"></span><span>Registered learners</span></div>
-        </article>
-        <article class="dash-stat-card dash-stat-pending">
-          <div class="flex items-start justify-between gap-3">
-            <div>
-              <p class="dash-stat-label">Total Pending Fees</p>
-              <p id="statTotalPending" class="dash-stat-value text-rose-600">₹0</p>
-              <p id="statPendingCount" class="dash-stat-foot">0 Students Pending</p>
-            </div>
-            <span class="dash-stat-icon bg-rose-100 text-rose-700">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            </span>
-          </div>
-          <div class="dash-stat-bottom"><span class="dash-stat-dot bg-rose-500"></span><span>Amount awaiting collection</span></div>
-        </article>
-      </div>
     </section>
 
     <!-- 2. Compact Student Search & Filters -->
@@ -687,6 +707,22 @@
           </form>
           <div id="expenseList" class="space-y-2 max-h-60 overflow-y-auto pt-1"></div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Receipts (view only, no totals) -->
+  <div id="receiptViewModal" class="hidden fixed inset-0 z-[66] flex items-center justify-center bg-slate-900/75 backdrop-blur-sm p-2 sm:p-4">
+    <div class="bg-white w-full max-w-4xl max-h-full flex flex-col rounded-3xl overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between gap-3 px-4 py-3 bg-emerald-600 text-white">
+        <h3 class="text-base font-extrabold">Last 10 Receipts</h3>
+        <button type="button" id="btnCloseReceiptView" aria-label="Close" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-xl leading-none">×</button>
+      </div>
+      <div class="overflow-auto">
+        <table class="w-full text-xs">
+          <thead class="sticky top-0 bg-slate-100 text-slate-700 font-bold"><tr><th class="px-3 py-2 border-b border-slate-200 text-left">WhatsApp</th><th class="px-3 py-2 border-b border-slate-200 text-left whitespace-nowrap">Receipt no</th><th class="px-3 py-2 border-b border-slate-200 text-left whitespace-nowrap">GR</th><th class="px-3 py-2 border-b border-slate-200 text-left whitespace-nowrap">Name</th><th class="px-3 py-2 border-b border-slate-200 text-left whitespace-nowrap">Mobile</th><th class="px-3 py-2 border-b border-slate-200 text-left whitespace-nowrap">Amount</th><th class="px-3 py-2 border-b border-slate-200 text-left whitespace-nowrap">Mode</th><th class="px-3 py-2 border-b border-slate-200 text-left whitespace-nowrap">Date</th></tr></thead>
+          <tbody id="receiptViewTbody" class="divide-y divide-slate-100"></tbody>
+        </table>
       </div>
     </div>
   </div>
@@ -1346,7 +1382,7 @@
 
       <div class="p-5 space-y-5 overflow-y-auto flex-1">
         <form id="addUserForm" class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-3">
-          <h4 class="text-xs font-extrabold text-indigo-900 uppercase tracking-wider">+ Add New User</h4>
+          <h4 id="userFormTitle" class="text-xs font-extrabold text-indigo-900 uppercase tracking-wider">+ Add New User</h4>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <input id="newUserName" type="text" required placeholder="Name (e.g. Neha Ma'am)" class="px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white outline-none focus:border-indigo-500" />
             <input id="newUserMobile" type="tel" required placeholder="Mobile No" class="px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white outline-none focus:border-indigo-500" />
@@ -1361,8 +1397,15 @@
             <input id="newUserCanApprove" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
             <span>Give Approval Permission (Ye user bhi dusre users ko Approve kar sakta hai)</span>
           </label>
-          <button type="submit" class="w-full py-2 text-xs font-bold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white transition active:scale-95">
+          <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer select-none">
+            <input id="newUserCanViewOutstanding" type="checkbox" disabled class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 disabled:opacity-40" />
+            <span>Show Outstanding (Ye user Total Pending Fees dekh sakta hai, Attendance User ke liye nahi)</span>
+          </label>
+          <button id="btnUserSubmit" type="submit" class="w-full py-2 text-xs font-bold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white transition active:scale-95">
             Add &amp; Approve User
+          </button>
+          <button id="btnCancelUserEdit" type="button" class="hidden w-full py-2 text-xs font-bold rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-50">
+            Cancel Edit
           </button>
         </form>
 
@@ -1380,6 +1423,10 @@
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Fees Collection User Password</label>
             <input id="setFeesPwd" type="password" required class="w-full px-3 py-2 text-sm font-bold rounded-xl border border-slate-300 focus:border-indigo-500 outline-none" />
+            <label class="flex items-center gap-2 mt-2 text-xs font-bold text-slate-700 cursor-pointer select-none">
+              <input id="setFeesOutstanding" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-indigo-600" />
+              <span>Show Outstanding (Fees password wale ko Total Pending Fees dikhe)</span>
+            </label>
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Attendance User Password</label>
@@ -1387,7 +1434,7 @@
           </div>
           <div class="flex items-center justify-end gap-2 pt-1">
             <button type="button" id="btnCancelSettings" class="px-4 py-2 text-xs font-bold rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">Close</button>
-            <button type="submit" class="px-4 py-2 text-xs font-bold rounded-xl bg-slate-900 hover:bg-slate-800 text-white">Save Passwords</button>
+            <button type="submit" class="px-4 py-2 text-xs font-bold rounded-xl bg-slate-900 hover:bg-slate-800 text-white">Save Settings</button>
           </div>
         </form>
 
@@ -1433,6 +1480,23 @@
     const LS_PASSWORDS = 'classfees_passwords_v1';
     let TOTALS_PASSWORD = '977586';
     let USER_PASSWORDS = { ADMIN: '977586', FEES: '1234', ATTENDANCE: '1234' };
+    // Permission for the common "Fees" password login (off unless Admin ticks it).
+    const LS_FEES_OUTSTANDING = 'classfees_fees_outstanding_v1';
+    let feesCanViewOutstanding = false;
+    try { feesCanViewOutstanding = localStorage.getItem(LS_FEES_OUTSTANDING) === '1'; } catch (e) {}
+
+    function setFeesOutstanding(allowed) {
+      feesCanViewOutstanding = !!allowed;
+      try { localStorage.setItem(LS_FEES_OUTSTANDING, allowed ? '1' : '0'); } catch (e) {}
+      applyOutstandingVisibility();
+    }
+
+    // Outstanding is hidden unless the user is Admin or was explicitly given permission.
+    function applyOutstandingVisibility() {
+      const allowed = currentRole === 'ADMIN'
+        || (currentUserObj ? currentUserObj.canViewOutstanding === true : currentRole === 'FEES' && feesCanViewOutstanding);
+      document.getElementById('dashPendingCard')?.classList.toggle('hidden', !allowed);
+    }
     const LS_STUDENTS = 'classfees_students_v1';
     const LS_EXPENSES = 'classfees_expenses_v1';
     const LS_ATTENDANCE = 'classfees_attendance_v1';
@@ -2021,11 +2085,13 @@
 
     async function setAttendanceStatus(dateKey, stuId, status) {
       if (!attendanceByDate[dateKey]) attendanceByDate[dateKey] = {};
-      attendanceByDate[dateKey][stuId] = status;
+      // An empty status clears this student's mark for the day.
+      if (status) attendanceByDate[dateKey][stuId] = status;
+      else delete attendanceByDate[dateKey][stuId];
       persistLocal();
       renderAttendanceList();
       if (isCloudReady && db) {
-        try { await db.collection('attendance').doc(dateKey).set({ [stuId]: status }, { merge: true }); } catch (e) { console.error('Attendance cloud save failed:', e); setSyncStatus(false, 'Cloud save failed'); }
+        try { await db.collection('attendance').doc(dateKey).set({ [stuId]: status || firebase.firestore.FieldValue.delete() }, { merge: true }); } catch (e) { console.error('Attendance cloud save failed:', e); setSyncStatus(false, 'Cloud save failed'); }
       }
     }
 
@@ -2068,12 +2134,14 @@
           <div class="flex items-center gap-1 shrink-0">
             <button type="button" data-att-p="${s.id}" class="px-2.5 py-1 text-xs font-bold rounded-lg transition ${status === 'P' ? 'bg-emerald-600 text-white' : 'bg-slate-100 hover:bg-emerald-100 text-slate-600'}">P</button>
             <button type="button" data-att-a="${s.id}" class="px-2.5 py-1 text-xs font-bold rounded-lg transition ${status === 'A' ? 'bg-rose-600 text-white' : 'bg-slate-100 hover:bg-rose-100 text-slate-600'}">A</button>
+            <button type="button" data-att-c="${s.id}" ${status ? '' : 'disabled'} class="px-2.5 py-1 text-xs font-bold rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-amber-100 disabled:opacity-40 disabled:pointer-events-none transition">Clear</button>
           </div>
         </div>`;
       }).join('');
 
       container.querySelectorAll('[data-att-p]').forEach(btn => btn.addEventListener('click', () => setAttendanceStatus(dateKey, btn.dataset.attP, 'P')));
       container.querySelectorAll('[data-att-a]').forEach(btn => btn.addEventListener('click', () => setAttendanceStatus(dateKey, btn.dataset.attA, 'A')));
+      container.querySelectorAll('[data-att-c]').forEach(btn => btn.addEventListener('click', () => setAttendanceStatus(dateKey, btn.dataset.attC, '')));
     }
 
     async function initFirebase() {
@@ -2149,6 +2217,10 @@
           }
         });
 
+        db.collection('settings').doc('permissions').onSnapshot((doc) => {
+          if (doc.exists) setFeesOutstanding(doc.data()?.feesCanViewOutstanding === true);
+        });
+
         db.collection('users').onSnapshot((snap) => {
           const list = []; snap.forEach((doc) => list.push({ id: doc.id, ...doc.data() }));
           appUsers = list; persistLocal();
@@ -2196,16 +2268,46 @@
       }
     }
 
-    // Main action menu: collapsed by default; existing role-based button visibility remains intact.
-    document.getElementById('btnToggleMainMenu')?.addEventListener('click', () => {
-      const menu = document.getElementById('mainActionMenu');
-      const toggle = document.getElementById('btnToggleMainMenu');
-      const chevron = document.getElementById('mainMenuChevron');
-      if (!menu || !toggle) return;
-      const opening = menu.classList.contains('hidden');
-      menu.classList.toggle('hidden', !opening);
-      toggle.setAttribute('aria-expanded', String(opening));
-      chevron?.classList.toggle('rotate-180', opening);
+    // Right side drawer (Quick Menu); role-based button visibility remains intact.
+    function setDrawer(open) {
+      document.getElementById('mainActionMenu').classList.toggle('open', open);
+      document.getElementById('btnToggleMainMenu').setAttribute('aria-expanded', String(open));
+      document.body.style.overflow = open ? 'hidden' : '';
+      if (open) document.getElementById('btnCloseDrawer').focus();
+    }
+    document.getElementById('btnToggleMainMenu')?.addEventListener('click', () => setDrawer(true));
+    // Close on backdrop, X, or after choosing any menu item.
+    document.getElementById('mainActionMenu')?.addEventListener('click', (e) => {
+      if (e.target.closest('[data-drawer-close], nav button')) setDrawer(false);
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setDrawer(false); });
+
+    // Manual Sync: push pending changes, then pull fresh data from the server.
+    document.getElementById('btnManualSync')?.addEventListener('click', async () => {
+      if (!db) { showToast('Cloud connected nahi hai. Internet check karke page reload karein.'); return; }
+      const button = document.getElementById('btnManualSync');
+      const icon = document.getElementById('manualSyncIcon');
+      button.disabled = true; icon.classList.add('animate-spin');
+      setSyncStatus(false, 'Syncing...');
+      try {
+        const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error('Sync timeout')), 15000));
+        const pull = async () => {
+          await db.enableNetwork();
+          await db.waitForPendingWrites();
+          return Promise.all(['students', 'expenses', 'attendance'].map(name => db.collection(name).get({ source: 'server' })));
+        };
+        const [stuSnap, expSnap, attSnap] = await Promise.race([pull(), timeout]);
+        students = stuSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        expenses = expSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        attendanceByDate = Object.fromEntries(attSnap.docs.map(d => [d.id, d.data() || {}]));
+        persistLocal(); renderAll();
+        setSyncStatus(true, 'Cloud Sync Live'); showToast('Sync complete ✓');
+      } catch (e) {
+        console.error('Manual sync failed:', e);
+        setSyncStatus(false, 'Sync failed'); showToast('Sync fail hua. Internet check karein.');
+      } finally {
+        button.disabled = false; icon.classList.remove('animate-spin');
+      }
     });
 
     function applyRoleUI(role, userObj = null) {
@@ -2225,7 +2327,11 @@
       const numberSequenceSection = document.getElementById('numberSequenceSection');
 
       btnSettings?.classList.toggle('hidden', !canApprove);
+      document.getElementById('btnOpenReceiptView')?.classList.toggle('hidden', role === 'ATTENDANCE');
+      // Fee totals sit in the drawer now, so hide them from Attendance users.
+      document.getElementById('drawerStats')?.classList.toggle('hidden', role === 'ATTENDANCE');
       adminBackupSection?.classList.toggle('hidden', role !== 'ADMIN');
+      applyOutstandingVisibility();
       numberSequenceSection?.classList.toggle('hidden', role !== 'ADMIN');
       totalStudentsCard?.classList.toggle('hidden', role !== 'ADMIN');
       // Destructive actions are visible and executable only for the Admin role.
@@ -2295,9 +2401,16 @@
                 <input type="checkbox" data-toggle-approve-perm="${u.id}" ${u.canApprove ? 'checked' : ''} class="w-3.5 h-3.5 rounded border-slate-300 text-indigo-600" />
                 <span>Can Approve Users</span>
               </label>
+              ${u.role === 'FEES' ? `<label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-700 cursor-pointer">
+                <input type="checkbox" data-toggle-outstanding="${u.id}" ${u.canViewOutstanding === true ? 'checked' : ''} class="w-3.5 h-3.5 rounded border-slate-300 text-indigo-600" />
+                <span>Show Outstanding</span>
+              </label>` : ''}
               <div class="flex items-center gap-1.5">
                 <button type="button" data-toggle-user-approved="${u.id}" class="px-2.5 py-1 text-[11px] font-bold rounded-lg ${isPending ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-amber-100 hover:bg-amber-200 text-amber-900'} transition">
                   ${isPending ? 'Approve' : 'Block'}
+                </button>
+                <button type="button" data-edit-user="${u.id}" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition">
+                  Edit
                 </button>
                 <button type="button" data-del-user="${u.id}" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition">
                   Delete
@@ -2312,6 +2425,11 @@
         if (!u) return;
         saveUserRecord({ ...u, approved: !u.approved });
         showToast(!u.approved ? `${u.name} Approved ✓` : `${u.name} Blocked`);
+      }));
+      container.querySelectorAll('[data-edit-user]').forEach(btn => btn.addEventListener('click', () => startUserEdit(btn.dataset.editUser)));
+      container.querySelectorAll('[data-toggle-outstanding]').forEach(chk => chk.addEventListener('change', (e) => {
+        const u = appUsers.find(x => x.id === chk.dataset.toggleOutstanding);
+        if (u) saveUserRecord({ ...u, canViewOutstanding: e.target.checked });
       }));
       container.querySelectorAll('[data-toggle-approve-perm]').forEach(chk => chk.addEventListener('change', (e) => {
         const u = appUsers.find(x => x.id === chk.dataset.toggleApprovePerm);
@@ -3220,6 +3338,8 @@
       let vis = colKeys.length
         ? rows.filter(r => colKeys.every(c => !pbColSel[c] || pbColSel[c].has(PB_COLS[c].get(r))))
         : rows.slice();
+      // Default view: newest date on top. Balances were already calculated oldest to newest.
+      if (!pbSort) vis.reverse();
       if (pbSort) {
         const g = PB_COLS[pbSort.col];
         vis.sort((x, y) => {
@@ -3659,10 +3779,11 @@
       document.getElementById('setAdminPwd').value = USER_PASSWORDS.ADMIN;
       document.getElementById('setFeesPwd').value = USER_PASSWORDS.FEES;
       document.getElementById('setAttPwd').value = USER_PASSWORDS.ATTENDANCE;
+      document.getElementById('setFeesOutstanding').checked = feesCanViewOutstanding;
       document.getElementById('settingReceiptStartNo').value = getNextReceiptNo();
       document.getElementById('settingGrStartNo').value = getNextGrNo();
       document.getElementById('settingsPasswordForm').classList.toggle('hidden', currentRole !== 'ADMIN');
-      renderUsersList(); openModal('settingsModal');
+      resetUserForm(); renderUsersList(); openModal('settingsModal');
     });
     document.getElementById('btnCloseSettingsModal')?.addEventListener('click', () => closeModal('settingsModal'));
     document.getElementById('btnCancelSettings')?.addEventListener('click', () => closeModal('settingsModal'));
@@ -3680,19 +3801,79 @@
       if (isCloudReady && db) {
         try { await db.collection('settings').doc('passwords').set(newPwds, { merge: true }); } catch (err) { console.error('Settings cloud save failed:', err); setSyncStatus(false, 'Cloud save failed'); }
       }
-      showToast('Passwords saved ✓');
+      const allowOutstanding = document.getElementById('setFeesOutstanding').checked;
+      setFeesOutstanding(allowOutstanding);
+      if (isCloudReady && db) {
+        try { await db.collection('settings').doc('permissions').set({ feesCanViewOutstanding: allowOutstanding }, { merge: true }); } catch (err) { console.error('Permission cloud save failed:', err); setSyncStatus(false, 'Cloud save failed'); }
+      }
+      showToast('Settings saved ✓');
     });
+
+    // Outstanding permission: choosable for Fees users, always on for Admin, not used for Attendance.
+    function updateOutstandingCheckbox() {
+      const role = document.getElementById('newUserRole').value;
+      const box = document.getElementById('newUserCanViewOutstanding');
+      box.disabled = role !== 'FEES';
+      box.checked = role === 'ADMIN';
+    }
+    document.getElementById('newUserRole')?.addEventListener('change', updateOutstandingCheckbox);
+
+    let editingUserId = null;
+
+    function setUserFormMode(user) {
+      editingUserId = user ? user.id : null;
+      document.getElementById('userFormTitle').textContent = user ? `Edit User: ${user.name}` : '+ Add New User';
+      document.getElementById('btnUserSubmit').textContent = user ? 'Save Changes' : 'Add & Approve User';
+      document.getElementById('btnCancelUserEdit').classList.toggle('hidden', !user);
+      const pwd = document.getElementById('newUserPwd');
+      pwd.required = !user;
+      pwd.placeholder = user ? 'New PIN (khali = purana)' : 'Password / PIN';
+    }
+
+    function resetUserForm() {
+      document.getElementById('addUserForm').reset();
+      setUserFormMode(null);
+      updateOutstandingCheckbox();
+    }
+
+    function startUserEdit(id) {
+      const u = appUsers.find(x => x.id === id);
+      if (!u) return;
+      resetUserForm();
+      setUserFormMode(u);
+      document.getElementById('newUserName').value = u.name || '';
+      document.getElementById('newUserMobile').value = u.mobile || '';
+      document.getElementById('newUserRole').value = u.role;
+      updateOutstandingCheckbox();
+      document.getElementById('newUserCanApprove').checked = !!u.canApprove;
+      if (u.role === 'FEES') document.getElementById('newUserCanViewOutstanding').checked = u.canViewOutstanding === true;
+      document.getElementById('addUserForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.getElementById('newUserName').focus({ preventScroll: true });
+    }
+    document.getElementById('btnCancelUserEdit')?.addEventListener('click', resetUserForm);
 
     document.getElementById('addUserForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const name = document.getElementById('newUserName').value.trim();
       const mobile = document.getElementById('newUserMobile').value.replace(/\D/g, '');
       const role = document.getElementById('newUserRole').value;
-      const password = document.getElementById('newUserPwd').value.trim();
+      const existing = appUsers.find(x => x.id === editingUserId);
+      if (editingUserId && !existing) { resetUserForm(); showToast('Ye user delete ho chuka hai'); return; }
+      const password = document.getElementById('newUserPwd').value.trim() || existing?.password || '';
       const canApprove = document.getElementById('newUserCanApprove').checked;
+      const canViewOutstanding = role === 'ADMIN' || document.getElementById('newUserCanViewOutstanding').checked;
       if (!name || !mobile || !password) { showToast('Fill all user details'); return; }
-      await saveUserRecord({ id: 'u_' + mobile, name, mobile, role, password, canApprove, approved: true, createdAt: todayISO() });
-      e.target.reset(); showToast(`${name} added & approved ✓`);
+      if (existing) {
+        if (appUsers.some(x => x.id !== existing.id && x.mobile === mobile)) { showToast('Ye mobile number dusre user ka hai'); return; }
+        // The record id comes from the mobile number, so a new number means a new record.
+        const id = mobile === existing.mobile ? existing.id : 'u_' + mobile;
+        resetUserForm();
+        await saveUserRecord({ ...existing, id, name, mobile, role, password, canApprove, canViewOutstanding });
+        if (id !== existing.id) await removeUserRecord(existing.id);
+        showToast(`${name} update ho gaya ✓`); return;
+      }
+      await saveUserRecord({ id: 'u_' + mobile, name, mobile, role, password, canApprove, canViewOutstanding, approved: true, createdAt: todayISO() });
+      resetUserForm(); showToast(`${name} added & approved ✓`);
     });
 
     // Logout
@@ -3700,9 +3881,11 @@
       currentRole = null; totalsUnlocked = false; activeStudentId = null; editingStudentId = null;
       pendingPayment = null;
       closeModal('feeStructureModal'); closeModal('receiptFormatModal'); closeModal('receiptModal'); closeModal('paymentModal'); closeModal('studentModal'); closeModal('addStudentModal'); closeModal('attendanceModal'); closeModal('accountDepModal');
-      closeModal('settingsModal'); closeModal('impExpHubModal'); closeModal('importModal'); closeModal('attExportModal');
+      document.getElementById('receiptImageShare')?.remove();
+      closeModal('receiptViewModal'); closeModal('settingsModal'); closeModal('impExpHubModal'); closeModal('importModal'); closeModal('attExportModal');
       document.getElementById('loginPasswordInput').value = '';
       document.getElementById('loginErrorMsg').classList.add('hidden');
+      setDrawer(false);
       openModal('loginModal');
     };
     document.getElementById('btnLogoutUser')?.addEventListener('click', performLogout);
@@ -3727,7 +3910,7 @@
       const role = document.getElementById('reqRoleSelect').value;
       const password = document.getElementById('reqPasswordInput').value.trim();
       if (!name || !mobile || !password) { showToast('Fill all details'); return; }
-      await saveUserRecord({ id: 'u_' + mobile, name, mobile, role, password, canApprove: false, approved: false, createdAt: todayISO() });
+      await saveUserRecord({ id: 'u_' + mobile, name, mobile, role, password, canApprove: false, canViewOutstanding: false, approved: false, createdAt: todayISO() });
       e.target.reset();
       document.getElementById('requestAccessForm').classList.add('hidden');
       document.getElementById('loginForm').classList.remove('hidden');
@@ -4485,6 +4668,12 @@
       });
     }
 
+    // Oldest first: by date, then receipt number.
+    function compareReceipts(a, b) {
+      return String(a.date || '').localeCompare(String(b.date || ''))
+        || String(a.recipeNo || '').localeCompare(String(b.recipeNo || ''), undefined, { numeric: true });
+    }
+
     function renderReceiptExcelTable(rows) {
       const tbody = document.getElementById('receiptExcelTbody');
       if (!tbody) return;
@@ -4492,7 +4681,8 @@
       if (!rows || rows.length === 0) {
         tbody.appendChild(createReceiptExcelRow({ recipeNo: getNextReceiptNo() || '14', modePayment: 'Cash' }));
       } else {
-        rows.forEach(r => tbody.appendChild(createReceiptExcelRow(r)));
+        // Highest receipt number on top.
+        [...rows].sort((a, b) => String(b.recipeNo || '').localeCompare(String(a.recipeNo || ''), undefined, { numeric: true }) || compareReceipts(b, a)).forEach(r => tbody.appendChild(createReceiptExcelRow(r)));
       }
       renumberReceiptExcelRows();
       updateRecExcelTotalHint();
@@ -4535,6 +4725,103 @@
       renderReceiptExcelTable(getReceiptRowsSource());
       openModal('receiptFormatModal');
     }
+
+    // View-only list for the menu: last 10 receipts, highest number on top, no totals.
+    function getLastReceipts(count = 10) {
+      const map = new Map();
+      getReceiptRowsSource().forEach((r, i) => {
+        // Installment rows of one receipt are shown as a single receipt.
+        const key = r.recipeNo ? `${r.recipeNo}|${r.grNo}|${r.date}` : `row${i}`;
+        const found = map.get(key);
+        if (found) found.amount += r.amount; else map.set(key, { ...r });
+      });
+      return [...map.values()]
+        .sort((a, b) => String(b.recipeNo).localeCompare(String(a.recipeNo), undefined, { numeric: true }) || compareReceipts(b, a))
+        .slice(0, count);
+    }
+
+    function openReceiptView() {
+      const rows = getLastReceipts();
+      const cell = (v, cls = '') => `<td class="px-3 py-2 whitespace-nowrap ${cls}">${escHtml(v)}</td>`;
+      const tbody = document.getElementById('receiptViewTbody');
+      tbody.innerHTML = rows.length
+        ? rows.map((r, i) => `<tr><td class="px-3 py-1.5"><button type="button" data-wa-receipt="${i}" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-50">WhatsApp</button></td>${cell(r.recipeNo, 'font-bold text-[#342670]')}${cell(r.grNo || '-')}${cell(r.name, 'font-semibold')}${cell(r.mobile || '-')}${cell(formatINR(r.amount), 'font-bold text-emerald-700')}${cell(r.modePayment)}${cell(r.date)}</tr>`).join('')
+        : '<tr><td colspan="8" class="px-3 py-8 text-center text-slate-400">Abhi koi receipt nahi hai.</td></tr>';
+      tbody.querySelectorAll('[data-wa-receipt]').forEach(btn => btn.addEventListener('click', async () => {
+        btn.disabled = true;
+        try { await shareReceiptImage(rows[btn.dataset.waReceipt]); }
+        catch (e) { console.error('Receipt image failed:', e); showToast('Receipt image nahi ban payi. Internet check karein.'); }
+        finally { btn.disabled = false; }
+      }));
+      openModal('receiptViewModal');
+    }
+
+    // Draws the same sheet that Print uses and turns it into a PNG.
+    async function buildReceiptImage(r) {
+      const stu = students.find(x => r.grNo && String(x.grNo || '').trim() === String(r.grNo).trim())
+        || students.find(x => r.name && String(x.name || '').trim().toLowerCase() === String(r.name).trim().toLowerCase());
+      const pays = (stu?.payments || []).filter(x => r.recipeNo && String(x.recipeNo) === String(r.recipeNo));
+      const group = pays.length ? groupReceiptPayments(stu, pays)[0] : null;
+      const sheet = buildReceiptSheetHtml(
+        { name: r.name || stu?.name || '', grNo: r.grNo || stu?.grNo || '', mobile: r.mobile || stu?.mobile || '' },
+        { recipeNo: r.recipeNo, amount: r.amount, date: r.date, mode: r.modePayment, instDetail: group?.instDetail || '' });
+      const frame = document.createElement('iframe');
+      frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;height:560px;border:0;';
+      const loaded = new Promise(resolve => { frame.onload = resolve; });
+      frame.srcdoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${RECEIPT_SHEET_CSS}</style></head><body>${sheet}</body></html>`;
+      document.body.appendChild(frame);
+      // Tailwind makes images block-level, which pushes html2canvas text downwards.
+      const fix = document.createElement('style');
+      fix.textContent = 'body > div > img { display: inline-block !important; }';
+      document.head.appendChild(fix);
+      try {
+        await loaded;
+        const canvas = await html2canvas(frame.contentDocument.querySelector('.rc'), { scale: 2, backgroundColor: '#ffffff' });
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+        if (!blob) throw new Error('Empty image');
+        return blob;
+      } finally { frame.remove(); fix.remove(); }
+    }
+
+    // Preview first, so the Send tap can open the phone's share sheet directly.
+    async function shareReceiptImage(r) {
+      const blob = await buildReceiptImage(r);
+      const fileName = `Receipt_${String(r.recipeNo || 'fee').replace(/\W/g, '')}.png`;
+      const file = new File([blob], fileName, { type: 'image/png' });
+      const url = URL.createObjectURL(blob);
+      const mobile = String(r.mobile || '').replace(/\D/g, '').slice(-10);
+      const canShare = window.matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] });
+      const ov = document.createElement('div');
+      ov.id = 'receiptImageShare';
+      ov.className = 'fixed inset-0 z-[97] flex items-center justify-center bg-slate-900/80 p-3';
+      ov.innerHTML = `
+        <div class="bg-white w-full max-w-2xl rounded-3xl overflow-hidden flex flex-col max-h-full">
+          <div class="overflow-auto p-3 bg-slate-200"><img src="${url}" alt="Receipt preview" class="w-full h-auto" /></div>
+          <div class="flex justify-end gap-2 p-3">
+            <button type="button" data-close class="px-4 py-2 text-xs font-bold rounded-xl border border-slate-300 text-slate-700">Close</button>
+            <button type="button" data-send class="px-5 py-2 text-xs font-bold rounded-xl bg-emerald-600 text-white">Send on WhatsApp</button>
+          </div>
+        </div>`;
+      document.body.appendChild(ov);
+      const close = () => { ov.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); };
+      ov.querySelector('[data-close]').addEventListener('click', close);
+      ov.querySelector('[data-send]').addEventListener('click', async () => {
+        if (canShare) {
+          try { await navigator.share({ files: [file] }); close(); }
+          catch (e) { if (e.name !== 'AbortError') showToast('Share nahi ho paya'); }
+          return;
+        }
+        // Computer: WhatsApp links cannot attach files, so copy (or download) the image and open the chat.
+        let copied = false;
+        try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); copied = true; } catch (e) {}
+        if (!copied) { const link = document.createElement('a'); link.href = url; link.download = fileName; link.click(); }
+        window.open(mobile.length === 10 ? `https://wa.me/91${mobile}` : 'https://web.whatsapp.com/', '_blank');
+        showToast(copied ? 'Receipt copy ho gayi. Chat me Ctrl+V dabayein.' : 'Receipt download ho gayi. Chat me attach karein.');
+      });
+    }
+
+    document.getElementById('btnOpenReceiptView')?.addEventListener('click', openReceiptView);
+    document.getElementById('btnCloseReceiptView')?.addEventListener('click', () => closeModal('receiptViewModal'));
 
     // Paste multi-row TSV directly from Excel into the table
     document.getElementById('receiptExcelTbody')?.addEventListener('paste', (e) => {
@@ -4579,7 +4866,7 @@
         const n = parseInt(String(r.recipeNo || '').replace(/\D/g, ''), 10);
         if (!Number.isNaN(n) && n > maxNo) maxNo = n;
       });
-      tbody?.appendChild(createReceiptExcelRow({
+      tbody?.prepend(createReceiptExcelRow({
         recipeNo: maxNo > 0 ? String(maxNo + 1) : '',
         modePayment: 'Cash',
         date: todayISO()
@@ -4649,7 +4936,8 @@
           stu.extraPaid = 0;
           stu.payments = [];
 
-          const stuReceipts = parsed.filter(r => matchStu(r)?.id === stu.id);
+          // Apply payments oldest first even though the table shows newest first.
+          const stuReceipts = parsed.filter(r => matchStu(r)?.id === stu.id).sort(compareReceipts);
 
           stuReceipts.forEach(r => {
             if (r.mobile && String(r.mobile).trim()) stu.mobile = String(r.mobile).trim();
